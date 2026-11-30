@@ -58,6 +58,7 @@ func TestPKIRoleToMap(t *testing.T) {
 		AllowBareDomains:              false,
 		AllowSubdomains:               true,
 		AllowGlobDomains:              false,
+		AllowWildcardCertificates:     boolPtr(false),
 		AllowAnyName:                  false,
 		EnforceHostnames:              true,
 		AllowIPSans:                   true,
@@ -94,7 +95,7 @@ func TestPKIRoleToMap(t *testing.T) {
 
 	expectedKeys := []string{
 		"ttl", "max_ttl", "allow_localhost", "allowed_domains", "allowed_domains_template",
-		"allow_bare_domains", "allow_subdomains", "allow_glob_domains", "allow_any_name",
+		"allow_bare_domains", "allow_subdomains", "allow_glob_domains", "allow_wildcard_certificates", "allow_any_name",
 		"enforce_hostnames", "allow_ip_sans", "allowed_uri_sans", "allowed_other_sans",
 		"server_flag", "client_flag", "code_signing_flag", "email_protection_flag",
 		"key_type", "key_bits", "key_usage", "ext_key_usage", "ext_key_usage_oids",
@@ -103,8 +104,8 @@ func TestPKIRoleToMap(t *testing.T) {
 		"generate_lease", "no_store", "require_cn", "policy_identifiers",
 		"basic_constraints_valid_for_non_ca", "not_before_duration",
 	}
-	if len(result) != 38 {
-		t.Errorf("expected 38 keys in toMap() output, got %d", len(result))
+	if len(result) != 39 {
+		t.Errorf("expected 39 keys in toMap() output, got %d", len(result))
 	}
 	for _, key := range expectedKeys {
 		if _, ok := result[key]; !ok {
@@ -130,6 +131,27 @@ func TestPKIRoleToMap(t *testing.T) {
 	}
 	if !reflect.DeepEqual(result["not_before_duration"], metav1.Duration{Duration: 45 * time.Second}) {
 		t.Errorf("not_before_duration = %v", result["not_before_duration"])
+	}
+}
+
+func TestPKIRoleToMapAllowWildcardCertificates(t *testing.T) {
+	tests := []struct {
+		name     string
+		value    *bool
+		expected bool
+	}{
+		{name: "nil defaults to true", value: nil, expected: true},
+		{name: "explicit false", value: boolPtr(false), expected: false},
+		{name: "explicit true", value: boolPtr(true), expected: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := PKIRole{AllowWildcardCertificates: tt.value}
+			if got := r.toMap()["allow_wildcard_certificates"]; got != tt.expected {
+				t.Errorf("allow_wildcard_certificates = %v, want %v", got, tt.expected)
+			}
+		})
 	}
 }
 
