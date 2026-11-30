@@ -9268,6 +9268,11 @@ func (in *PKIRole) DeepCopyInto(out *PKIRole) {
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.AllowWildcardCertificates != nil {
+		in, out := &in.AllowWildcardCertificates, &out.AllowWildcardCertificates
+		*out = new(bool)
+		**out = **in
+	}
 	if in.AllowedURISans != nil {
 		in, out := &in.AllowedURISans, &out.AllowedURISans
 		*out = make([]string, len(*in))
