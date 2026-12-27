@@ -1,0 +1,62 @@
+# migrated v6 stories
+
+[[entry]]
+id = 0
+type = "story"
+title = "Retroactive Documentation for Epics 11-12 Secret Engines"
+description = "documentation for the 6 secret engine types shipped in Epics 11-12"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "13-0-retroactive-documentation-for-epics-11-12-secret-engines"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Nomad Secret Engine — Config and Role CRDs"
+description = "CRDs for NomadSecretEngineConfig and NomadSecretEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "13-1-nomad-secret-engine-config-and-role-crds"
+
+[[entry]]
+id = 2
+type = "story"
+title = "TOTP Secret Engine — Key CRD"
+description = "a CRD for TOTPSecretEngineKey"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "13-2-totp-secret-engine-key-crd"
+
+[[entry]]
+id = 3
+type = "story"
+title = "MongoDB Atlas Secret Engine — Config and Role CRDs"
+description = "CRDs for MongoDBAtlasSecretEngineConfig and MongoDBAtlasSecretEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "13-3-mongodb-atlas-secret-engine-config-and-role-crds"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Terraform Cloud Secret Engine — Config and Role CRDs"
+description = "CRDs for TerraformCloudSecretEngineConfig and TerraformCloudSecretEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "13-4-terraform-cloud-secret-engine-config-and-role-crds"
+

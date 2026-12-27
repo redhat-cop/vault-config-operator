@@ -12,7 +12,7 @@ review: 'quick'
 review_source: 'pinned'
 lenses_ran: ['quick']
 review_loop_iteration: 0
-context: ['_bmad-output/implementation-artifacts/17-5-reflective-tomap-and-vaultobject-interface-simplification.md']
+context: ['_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-reflective-tomap-via-vault-struct-tags-vaultobject-interface-simplification-plan.md']
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

@@ -13,7 +13,7 @@ review_source: 'pinned'
 lenses_ran: ['quick', 'quick', 'quick']
 review_loop_iteration: 2
 context:
-  - '_bmad-output/implementation-artifacts/18-3-webhook-code-removal-and-residual-webhook-cleanup-and-csv-version-bump.md'
+  - '_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-webhook-code-removal-residual-webhook-cleanup-csv-version-bump-plan.md'
   - '_bmad-output/vap-migration/plan-18-1-vap-infrastructure-and-universal-immutability-policies.md'
   - '_bmad-output/vap-migration/plan-18-1-1-target-namespace-guard-vap.md'
   - '_bmad-output/vap-migration/plan-18-2-credential-source-and-crd-specific-vaps.md'

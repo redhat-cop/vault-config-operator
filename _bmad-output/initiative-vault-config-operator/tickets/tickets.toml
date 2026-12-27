@@ -1,0 +1,170 @@
+# migrated from v6 epics.md / sprint-status.yaml
+
+[[epic]]
+id = 1
+slug = "epic-core-declarative-logic-unit-tests"
+title = "Core Declarative Logic Unit Tests"
+description = "Verify the correctness of the imperative-to-declarative bridge (`toMap` + `IsEquivalentToDesiredState`) for every CRD type — the most critical untested logic in the operator. These"
+covers = ['R1', 'R2', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = 2
+slug = "epic-integration-test-update-scenarios"
+title = "Integration Test Update Scenarios"
+description = "Add Update scenarios to the 7 types that already have Create/Delete integration tests. This closes the critical gap where the `IsEquivalentToDesiredState` → conditional write flow "
+covers = ['R24', 'R3', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = 3
+slug = "epic-foundation-type-integration-tests"
+title = "Foundation Type Integration Tests"
+description = "Integration tests for the building-block types that other types depend on. These must be stable before testing engine-specific types."
+covers = ['R4', 'R5', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = 4
+slug = "epic-auth-engine-integration-tests"
+title = "Auth Engine Integration Tests"
+description = "Full integration test coverage for all auth engine types."
+covers = ['R7', 'R8', 'R9', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = 5
+slug = "epic-secret-engine-integration-tests"
+title = "Secret Engine Integration Tests"
+description = "Full integration test coverage for all secret engine types."
+covers = ['R6', 'R10', 'R11', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = 6
+slug = "epic-identity-audit-integration-tests"
+title = "Identity & Audit Integration Tests"
+description = "Integration test coverage for identity management and audit types."
+covers = ['R12', 'R13', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = 7
+slug = "epic-hardening-webhooks-error-paths-credential-resolution"
+title = "Hardening — Webhooks, Error Paths & Credential Resolution"
+description = "Webhook validation tests, error path tests, `PrepareInternalValues` unit tests, and drift detection."
+covers = ['R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23']
+
+[[epic]]
+id = "R1"
+slug = "epic-code-modernization-technical-debt-reduction"
+title = "Code Modernization & Technical Debt Reduction"
+description = "Fix correctness bugs, resolve all lint findings to a verified green baseline, modernize deprecated dependencies, and reduce structural duplication in the reconciler and test infras"
+covers = ['R89', 'R90', 'R91', 'R92', 'R93', 'R94', 'R95', 'R96', 'R97']
+
+[[epic]]
+id = "D1"
+slug = "epic-documentation-standards-missing-certauth-engine-docs"
+title = "Documentation Standards & Missing CertAuth Engine Docs"
+description = "Establish the documentation template, add the missing CertAuth docs, and fix quality issues. This epic is the foundation — all subsequent doc epics follow the pattern defined here."
+covers = ['R28', 'R30', 'R29', 'R31']
+
+[[epic]]
+id = "D2"
+slug = "epic-auth-engine-documentation-per-engine-split-standardization"
+title = "Auth Engine Documentation — Per-Engine Split & Standardization"
+description = "Split `auth-engines.md` into per-engine files under `docs/auth-engines/`, create an index page, and standardize each engine doc to the template pattern from D1.1. **Precondition:**"
+covers = ['R32', 'R33']
+
+[[epic]]
+id = "D3"
+slug = "epic-secret-engine-documentation-per-engine-split-standardization"
+title = "Secret Engine Documentation — Per-Engine Split & Standardization"
+description = "Split `secret-engines.md` into per-engine files under `docs/secret-engines/`, create an index page, and standardize each engine doc to the template pattern. **Precondition:** Epic "
+covers = ['R31', 'R34']
+
+[[epic]]
+id = "D4"
+slug = "epic-examples-directory-expansion"
+title = "Examples Directory Expansion"
+description = "Create example YAML directories for each engine and additional end-to-end examples. The `docs/examples/` directory currently only has PostgreSQL examples. **Precondition:** Epics D"
+covers = ['R35', 'R36', 'R37']
+
+[[epic]]
+id = 75
+slug = "epic-crd-field-annotation-refactor"
+title = "CRD Field Annotation Refactor"
+description = "Refactor all CRD `*_types.go` files to comply with the CRD Field Default & Validation Rules codified in `project-context.md`. This epic addresses ~170 field annotation violations a"
+covers = ['R25', 'R26', 'R27']
+
+[[epic]]
+id = 8
+slug = "epic-go-kubernetes-stack-upgrade"
+title = "Go + Kubernetes Stack Upgrade"
+description = "Upgrade the core Go + Kubernetes dependency stack. This is the highest-risk upgrade — controller-runtime, K8s client libs, and Go must move together. Requires adaptation of every c"
+covers = ['R43', 'R52', 'R53', 'R44', 'R51']
+
+[[epic]]
+id = 9
+slug = "epic-vault-api-peripheral-dependency-upgrades"
+title = "Vault API + Peripheral Dependency Upgrades"
+description = "Upgrade vault/api, test dependencies, peripheral libraries, and security-sensitive indirect dependencies. These are lower-risk than the K8s stack upgrade and can be done independen"
+covers = ['R46', 'R47', 'R48', 'R49', 'R50', 'R58']
+
+[[epic]]
+id = 10
+slug = "epic-operator-sdk-build-tooling-upgrades-metrics-modernization"
+title = "Operator SDK + Build Tooling Upgrades & Metrics Modernization"
+description = "Upgrade Operator SDK, Helm, golangci-lint, OPM, and other build/CI tools that have major version gaps. Also includes migration from kube-rbac-proxy sidecar to controller-runtime's "
+covers = ['R45', 'R60', 'R54', 'R59', 'R55', 'R56', 'R57']
+
+[[epic]]
+id = 11
+slug = "epic-high-priority-missing-secret-engines-aws-transit-ssh"
+title = "High-Priority Missing Secret Engines (AWS, Transit, SSH)"
+description = "Implement the three most requested missing secret engines. Each follows the established pattern: types, controller, webhook, tests, test fixtures, decoder."
+covers = ['R61', 'R62', 'R63']
+
+[[epic]]
+id = 12
+slug = "epic-medium-priority-missing-secret-engines-consul-gcp-ldap-ad"
+title = "Medium-Priority Missing Secret Engines (Consul, GCP, LDAP/AD)"
+description = "Medium-Priority Missing Secret Engines (Consul, GCP, LDAP/AD)"
+covers = ['R64', 'R65', 'R66']
+
+[[epic]]
+id = 13
+slug = "epic-lower-priority-missing-secret-engines-nomad-totp-mongodb-atlas-terraform-cloud"
+title = "Lower-Priority Missing Secret Engines (Nomad, TOTP, MongoDB Atlas, Terraform Cloud)"
+description = "Lower-Priority Missing Secret Engines (Nomad, TOTP, MongoDB Atlas, Terraform Cloud)"
+covers = ['R67', 'R68', 'R69', 'R70']
+
+[[epic]]
+id = 14
+slug = "epic-high-priority-missing-auth-methods-approle-aws"
+title = "High-Priority Missing Auth Methods (AppRole, AWS)"
+description = "High-Priority Missing Auth Methods (AppRole, AWS)"
+covers = ['R71', 'R72']
+
+[[epic]]
+id = 15
+slug = "epic-medium-priority-missing-auth-methods-userpass-github-okta"
+title = "Medium-Priority Missing Auth Methods (Userpass, GitHub, Okta)"
+description = "Medium-Priority Missing Auth Methods (Userpass, GitHub, Okta)"
+covers = ['R73', 'R74', 'R75']
+
+[[epic]]
+id = 16
+slug = "epic-lower-priority-missing-auth-methods-radius-alicloud-oci-kerberos-cf"
+title = "Lower-Priority Missing Auth Methods (RADIUS, AliCloud, OCI, Kerberos, CF)"
+description = "**Epic 15 retrospective — mandatory implementation notes for every story in this epic:** - **TTL/`toMap()`:** All duration fields Vault returns as integer seconds MUST use `duratio"
+covers = ['R76', 'R77', 'R78', 'R79', 'R80']
+
+[[epic]]
+id = 17
+slug = "epic-system-backend-configuration-crds"
+title = "System Backend Configuration CRDs"
+description = "**Scope:** 8 new CRDs covering configurable `/sys/` endpoints in OSS Vault, plus foundational observability for all Vault API traffic. Enterprise-only APIs are excluded. Plugin API"
+covers = ['R87']
+
+[[epic]]
+id = 18
+slug = "epic-webhook-to-vap-migration-validation-gap-fix"
+title = "Webhook-to-VAP Migration + Validation Gap Fix"
+description = "**Status:** done (2026-11-03) — Stories 18.1, 18.1.1, 18.2–18.6 complete. Retrospective: `_bmad-output/initiative-vault-config-operator/archive-v6/epic-18-retro-2026-11-03.md`. **Scope:** Migrate val"
+covers = ['R88']
+

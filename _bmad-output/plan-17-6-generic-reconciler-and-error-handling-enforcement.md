@@ -14,7 +14,7 @@ lenses_ran: ['quick']
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '_bmad-output/implementation-artifacts/17-6-generic-reconciler-and-error-handling-enforcement.md'
+  - '_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-generic-reconciler-error-handling-enforcement-plan.md'
   - '_bmad-output/project-context.md'
 warnings: ['oversized']
 deferred: []

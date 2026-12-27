@@ -1,0 +1,134 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Correctness Fixes — Context Keys, PKI Bug, Webhook Loggers, Unsafe ToString"
+description = "correctness bugs fixed that can cause runtime panics or silent data corruption"
+verify = "1. **Given** context values are passed using bare string keys (`'kubeClient'`, `'restConfig'`, `'vaultConnection'`, `'vaultClient'`) **When** replaced with typed context key constants and accessor functions **Then** a typo in a key name causes a compile error instead of a runtime panic 2. **Given** `VaultPKIEngineEndpoint.CreateOrUpdateConfig` accepts a `configPath` argument but always writes to `"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-1-correctness-fixes-context-keys-pki-bug-webhook-loggers-tostring"
+
+[[entry]]
+id = "2a"
+type = "story"
+title = "Fix Unchecked Error Returns (errcheck violations)"
+description = "all error return values properly checked"
+verify = "1. **Given** `config.ConfigureTLS(&tlsConfig)` in `commons.go:181` **When** error is captured and handled **Then** TLS configuration failures are logged and returned to the caller instead of silently ignored 2. **Given** `json.NewEncoder(w).Encode(resp)` in test HTTP handlers **When** error return is handled (e.g., `if err := ...; err != nil { t.Fatal(err) }` or `_ =` with comment) **Then** errche"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-2a-fix-unchecked-error-returns-errcheck"
+
+[[entry]]
+id = "2b"
+type = "story"
+title = "Remove Deprecated `rand.Seed` (SA1019)"
+description = "the deprecated `rand.Seed` call removed from the random secret password generator"
+verify = "1. **Given** `rand.Seed(time.Now().UnixNano())` on line 303 of `randomsecret_types.go` **When** removed **Then** Go 1.20+ automatic seeding provides equivalent behavior 2. **Given** the `time` import was only used for `rand.Seed` **When** removed **Then** unused import is also cleaned up (or retained if used elsewhere) 3. **Given** `randStringBytes` still uses `rand.Intn` from `math/rand` **When**"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-2b-remove-deprecated-rand-seed"
+
+[[entry]]
+id = "2c"
+type = "story"
+title = "Lint Green Gate — Verify Full Lint Compliance"
+description = "confirmation that ALL lint findings are resolved after Stories R1.1"
+verify = "1. **Given** Stories R1.1, R1.2a, R1.2b, and R1.3 are all complete **When** `golangci-lint run --max-issues-per-linter=100 --max-same-issues=100 ./...` is run **Then** exit code 0, zero findings 2. **Given** `go vet ./...` **When** run **Then** exit code 0 3. **Given** `gofmt -l ./...` **When** run on non-generated files **Then** no output (all formatted)"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-2c-lint-green-gate-verify-full-compliance"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Dependency Modernization — Drop Deprecated Packages & Replace Hand-Rolled Stdlib Equivalents"
+description = "deprecated and unnecessary dependencies removed and hand-rolled utilities replaced with stdlib equivalents"
+verify = "1. **Given** `github.com/pkg/errors` is used only in `advanced-funcmap.go` for `errors.Errorf(warn)` **When** replaced with `fmt.Errorf('%s', warn)` and the import removed **Then** the dependency can be dropped from `go.mod` 2. **Given** `io/ioutil.ReadFile` in `controllertestutils/decoder.go` **When** replaced with `os.ReadFile` and the `ioutil` import removed **Then** deprecated API is eliminate"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-3-dependency-modernization-drop-deprecated-replace-handrolled"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Test Decoder Generics Rewrite"
+description = "the 30+ identical `Get<Type>Instance` methods in `controllertestutils/decoder.go` replaced with a single generic function"
+verify = "1. **Given** a generic decode function `DecodeInstance[T runtime.Object]` **When** called with any CRD type and a valid YAML file **Then** it returns the typed instance 2. **Given** a YAML file with a mismatched kind **When** `DecodeInstance` is called **Then** it returns `errDecode` 3. **Given** all test call sites migrated from `d.GetPolicyInstance(f)` to `DecodeInstance[*Policy](d, f)` (or equi"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-4-test-decoder-generics-rewrite"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Reconciler Struct Deduplication"
+description = "the duplicated `Reconcile()` and `manageCleanUpLogic()` methods across the 4 reconciler types extracted into a shared skeleton"
+verify = "1. **Given** the deletion flow (check timestamp → check finalizer → cleanup → remove finalizer → update) is identical across all 4 types **When** extracted into a shared helper accepting cleanup and reconcile functions **Then** the flow is defined once 2. **Given** `manageCleanUpLogic` is identical except for the endpoint's `DeleteIfExists` call **When** parameterized on a `deleteFunc` **Then** cl"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-5-reconciler-struct-deduplication"
+
+[[entry]]
+id = 6
+type = "story"
+title = "`interface{}` to `any` Sweep"
+description = "all occurrences of `interface{}` replaced with the `any` alias (Go 1.18+)"
+verify = "1. **Given** the codebase uses Go 1.22 **When** all `interface{}` occurrences are replaced with `any` **Then** the code compiles identically 2. **Given** the rename is purely mechanical **When** `make test` is run **Then** all tests pass unchanged 3. **Given** no `interface{}` remains in non-generated files **When** searched **Then** zero matches (excluding `zz_generated.deepcopy.go` which is auto"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-6-interface-to-any-sweep"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Bundle Example Annotations for `Entity` and `EntityAlias`"
+description = "the bundle metadata to include valid examples for the `Entity` and `EntityAlias` APIs"
+verify = "1. **Given** Community Operators validation warns that `redhatcop.redhat.io/v1alpha1, Kind=Entity` and `Kind=EntityAlias` do not have example annotations **When** the example source-of-truth is updated and the bundle is regenerated **Then** the generated CSV contains valid examples for both APIs 2. **Given** the repository already contains `config/samples/redhatcop_v1alpha1_entity.yaml` and `confi"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-7-bundle-example-annotations-for-entity-and-entityalias"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Populate Owned CRD Descriptions for Community Operators Bundle"
+description = "the generated CSV to contain non-empty owned CRD descriptions for the flagged APIs"
+verify = "1. **Given** Community Operators validation warns that owned CRDs `azuresecretengineconfigs.redhatcop.redhat.io`, `entities.redhatcop.redhat.io`, and `entityaliases.redhatcop.redhat.io` have empty descriptions **When** the description source-of-truth is fixed and the bundle is regenerated **Then** each owned CRD entry in the CSV contains a non-empty, human-readable description 2. **Given** CRD des"
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-8-populate-owned-crd-descriptions-for-community-operators-bundle"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Declare CSV `minKubeVersion`"
+description = "the generated CSV to declare an explicit minimum supported Kubernetes version"
+verify = "1. **Given** Community Operators validation warns that `csv.Spec.minKubeVersion` is not informed **When** a support floor is selected from the project's real test and toolchain constraints **Then** the CSV declares an explicit `spec.minKubeVersion` 2. **Given** the project currently tests against a concrete envtest/Kubernetes toolchain baseline **When** the chosen minimum version is documented in "
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "R1-9-declare-csv-min-kube-version"
+

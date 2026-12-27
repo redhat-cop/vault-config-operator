@@ -1,0 +1,38 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create example YAML files for each auth engine"
+description = "ready-to-use example YAML files for each auth engine"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d4-1-create-example-yaml-files-for-each-auth-engine"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Create example YAML files for each secret engine"
+description = "ready-to-use example YAML files for each secret engine"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d4-2-create-example-yaml-files-for-each-secret-engine"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Create additional end-to-end examples"
+description = "end-to-end examples beyond the PostgreSQL one"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d4-3-create-additional-end-to-end-examples"
+

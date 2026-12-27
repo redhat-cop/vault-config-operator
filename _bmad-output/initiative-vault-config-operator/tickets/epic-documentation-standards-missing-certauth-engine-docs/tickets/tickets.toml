@@ -1,0 +1,74 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create documentation template and pattern guide"
+description = "a clear template that defines the structure every engine doc file must follow"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d1-1-create-documentation-template-and-pattern-guide"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Document CertAuthEngineConfig and CertAuthEngineRole"
+description = "documentation for the CertAuthEngineConfig and CertAuthEngineRole CRDs"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d1-2-document-certauthengineconfig-and-certauthenginerole"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fix broken links and field naming inconsistencies"
+description = "all links to work and field names to consistently use camelCase (matching the CRD spec)"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d1-3-fix-broken-links-and-field-naming-inconsistencies"
+
+[[entry]]
+id = "0a"
+type = "story"
+title = "Fix LastTransitionTime Misuse — Migrate Drift Detection to RequeueAfter"
+description = "the `LastTransitionTime` force-override removed and drift detection timing moved to `RequeueAfter`"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d1-0a-fix-lasttransitiontime-misuse-requeueafter-drift-detection"
+
+[[entry]]
+id = "0b"
+type = "story"
+title = "Update Drift Detection Tests for RequeueAfter"
+description = "the drift detection integration tests updated to rely on `RequeueAfter` for periodic reconciliation"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d1-0b-update-drift-detection-tests-for-requeueafter"
+
+[[entry]]
+id = "0c"
+type = "story"
+title = "Populate Remaining Owned CRD Descriptions"
+description = "the CSV base owned CRD list to contain all CRD kinds in correct alphabetical order with verified descriptions"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d1-0c-populate-remaining-owned-crd-descriptions"
+

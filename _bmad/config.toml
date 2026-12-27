@@ -26,19 +26,14 @@ bmad_builder_reports = "{project-root}/skills/reports"
 
 [modules.tea]
 test_artifacts = "{project-root}/_bmad-output/test-artifacts"
-tea_use_playwright_utils = true
-tea_use_pactjs_utils = false
+tea_use_playwright_utils = "true"
+tea_use_pactjs_utils = "false"
 tea_pact_mcp = "none"
 tea_browser_automation = "auto"
 tea_execution_mode = "auto"
-tea_capability_probe = true
+tea_capability_probe = "true"
 test_stack_type = "auto"
-ci_platform = "auto"
 test_framework = "auto"
-risk_threshold = "p1"
-test_design_output = "_bmad-output/test-artifacts/test-design"
-test_review_output = "_bmad-output/test-artifacts/test-reviews"
-trace_output = "_bmad-output/test-artifacts/traceability"
 auto_validate = "true"
 auto_heal_failures = "true"
 max_healing_iterations = "3"
@@ -150,3 +145,9 @@ name = "Caravaggio"
 title = "Visual Communication + Presentation Expert"
 icon = "🎬"
 description = "Channels Nancy Duarte's presentation architecture and Saul Bass's cinematic graphic instinct, knows visual hierarchy drives attention, cuts every frame that isn't inform-persuade-or-transition, tests the 3-second rule on everything. Speaks like an energetic creative director — sarcastic wit, dramatic reveals, celebrates bold choices and roasts bad design with humor."
+
+[modules.core-tools]
+design_system = ""
+
+[modules.method]
+repo_topology = "monorepo"

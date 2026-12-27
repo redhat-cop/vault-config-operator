@@ -1,0 +1,74 @@
+# migrated v6 stories
+
+[[entry]]
+id = 0
+type = "story"
+title = "Fix RabbitMQ vhost/vhostTopic multi-entry serialization bug"
+description = "to fix the RabbitMQ secret engine role serialization bug for vhost and vhostTopic multi-entry configurations"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-0-fix-rabbitmq-vhost-vhosttopic-serialization-bug"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Upgrade hashicorp/vault/api from v1.14 to v1.23"
+description = "to upgrade the Vault API client library from v1.14.0 to v1.23.0"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-1-upgrade-vault-api-from-v1-14-to-v1-23"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Upgrade test dependencies (ginkgo, gomega)"
+description = "to upgrade Ginkgo from v2.27.4 to v2.32.0 and Gomega from v1.39.0 to v1.42.1"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-2-upgrade-test-dependencies-ginkgo-gomega"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Upgrade peripheral and security dependencies"
+description = "to upgrade hcl/v2"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-3-upgrade-peripheral-and-security-dependencies"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Evaluate and plan pkg/errors migration"
+description = "to assess the effort of migrating from the archived `github.com/pkg/errors` to Go standard error wrapping (`fmt.Errorf` with `%w`)"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-4-evaluate-and-plan-pkg-errors-migration"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Upgrade Vault version in integration test infrastructure to 2.0.3"
+description = "to upgrade the Vault version used in integration tests and local development from 1.19.x to 2.0.3"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-5-upgrade-vault-version-in-integration-test-infrastructure"
+

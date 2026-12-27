@@ -13,7 +13,7 @@ review_source: 'pinned'
 lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
-  - '_bmad-output/implementation-artifacts/18-6-project-context-and-sprint-status-finalization.md'
+  - '_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-project-context-sprint-status-finalization-plan.md'
   - '_bmad-output/project-context.md'
   - 'docs/admission-control.md'
 ---
@@ -49,7 +49,7 @@ context:
 | Retro decision | Human chooses done vs optional | Write full retro + `epic-18-retrospective: done`, or mark `optional` and skip/minimize | Do not invent status |
 
 **Decisions:**
-- Epic 18 retrospective: **A — `done`** — write full `_bmad-output/implementation-artifacts/epic-18-retro-2026-11-03.md` and set `epic-18-retrospective: done`
+- Epic 18 retrospective: **A — `done`** — write full `_bmad-output/initiative-vault-config-operator/archive-v6/epic-18-retro-2026-11-03.md` and set `epic-18-retrospective: done`
 
 </frozen-after-approval>
 
@@ -62,11 +62,11 @@ context:
   - L274–283 Build Targets — note VAP manifests included via `config/default` / `config/vap` kustomize
   - L303–314 New-type checklist — mostly done; add credential-source VAP binding step if absent (AC-3)
   - L316–327 Anti-Patterns / Critical Don’t-Miss — add two VAP-era rules (AC-7)
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-vault-config-operator/archive-v6/sprint-status.yaml`
   - L720 `epic-18: in-progress` → `done`; L785 `18-6…: ready-for-dev` → `done`
   - Add `epic-18-retrospective:` entry; bump `last_updated`; prepend changelog comments; append Epic 18 `action_items`
-- `_bmad-output/planning-artifacts/epics.md` L3278–3622 — all 6 stories present; add Epic 18 final status annotation only
-- `_bmad-output/implementation-artifacts/epic-18-retro-2026-11-03.md` — CREATE (pattern: `epic-16-retro-2026-08-19.md`)
+- `_bmad-output/initiative-vault-config-operator/archive-v6/epics.md` L3278–3622 — all 6 stories present; add Epic 18 final status annotation only
+- `_bmad-output/initiative-vault-config-operator/archive-v6/epic-18-retro-2026-11-03.md` — CREATE (pattern: `epic-16-retro-2026-08-19.md`)
 - `docs/admission-control.md` — VERIFY only (AC-8); already covers three-tier, bindings, `vco-vap-params`, residual webhooks, K8s 1.30/OCP 4.17
 - `config/manifests/bases/...csv` `minKubeVersion: 1.30.0` vs `bundle/manifests/...csv` still `1.29.0` — out of scope code fix; candidate retro action item
 - Do not change: `config/vap/**`, Go webhooks, story 18.5 docs body
@@ -76,10 +76,10 @@ context:
 **Execution:**
 - [x] Task 1 gate — confirm `sprint-status.yaml` has 18-1, 18-1-1, 18-2, 18-3, 18-4, 18-5 all `done`; STOP if not
 - [x] `_bmad-output/project-context.md` — complete remaining AC-2/3/4/7 gaps only (Core min-version, `config/vap/` org + build note, Tier labels if needed, credential-source checklist step, two anti-pattern/don’t-miss VAP rules)
-- [x] `_bmad-output/planning-artifacts/epics.md` — add Epic 18 final status annotation (stories already complete)
-- [x] `_bmad-output/implementation-artifacts/epic-18-retro-2026-11-03.md` — write retrospective covering shared-VAP effectiveness, gap coverage, envtest/VAP tests, webhook removal, docs completeness, and proposed action items (subject to Open Question #1)
-- [x] `_bmad-output/implementation-artifacts/sprint-status.yaml` — mark 18-6 + epic-18 done; add retrospective status; update `last_updated` + changelog; append Epic 18 `action_items`
-- [x] `_bmad-output/implementation-artifacts/18-6-project-context-and-sprint-status-finalization.md` — mark tasks/ACs done, File List, Completion Notes
+- [x] `_bmad-output/initiative-vault-config-operator/archive-v6/epics.md` — add Epic 18 final status annotation (stories already complete)
+- [x] `_bmad-output/initiative-vault-config-operator/archive-v6/epic-18-retro-2026-11-03.md` — write retrospective covering shared-VAP effectiveness, gap coverage, envtest/VAP tests, webhook removal, docs completeness, and proposed action items (subject to Open Question #1)
+- [x] `_bmad-output/initiative-vault-config-operator/archive-v6/sprint-status.yaml` — mark 18-6 + epic-18 done; add retrospective status; update `last_updated` + changelog; append Epic 18 `action_items`
+- [x] `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-project-context-sprint-status-finalization-plan.md` — mark tasks/ACs done, File List, Completion Notes
 - [x] Verify `docs/admission-control.md` exists and covers AC-8 topics; if any gap remains, record as action item (do not rewrite unless trivial missing link)
 
 **Acceptance Criteria:**
@@ -110,8 +110,8 @@ Story 18.5 already rewrote Admission Control and most of the new-type checklist.
 ## Verification
 
 **Commands:**
-- `rg -n 'epic-18:|18-[1-6]-|epic-18-retrospective|minKubeVersion|config/vap|Never add validating logic|shared VAP binding' _bmad-output/implementation-artifacts/sprint-status.yaml _bmad-output/project-context.md` — expected: statuses done/chosen retro value; VAP rules and `config/vap` present
-- `test -f docs/admission-control.md && test -f _bmad-output/implementation-artifacts/epic-18-retro-2026-11-03.md` — expected: both exist when retro=`done`
+- `rg -n 'epic-18:|18-[1-6]-|epic-18-retrospective|minKubeVersion|config/vap|Never add validating logic|shared VAP binding' _bmad-output/initiative-vault-config-operator/archive-v6/sprint-status.yaml _bmad-output/project-context.md` — expected: statuses done/chosen retro value; VAP rules and `config/vap` present
+- `test -f docs/admission-control.md && test -f _bmad-output/initiative-vault-config-operator/archive-v6/epic-18-retro-2026-11-03.md` — expected: both exist when retro=`done`
 - `git status --porcelain` — expected: only tracking/docs/context files listed (no Go/VAP/test churn)
 
 **Manual checks:**

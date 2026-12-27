@@ -67,5 +67,5 @@ Then run every gate below IN ORDER. Do NOT commit at the end — the user manage
 
 6. Update sprint-status.yaml.
    Run `python3 ./scripts/finalize-story.py {story_key} --impl-dir {implementation_artifacts}` if the finalize script exists, where {story_key} is derived from the plan/story file name.
-   If the script does not exist, manually update the story's status in `_bmad-output/implementation-artifacts/sprint-status.yaml` to reflect the current state (e.g. `review` or `done`).
+   If the script does not exist, manually update the story's status in `_bmad-output/initiative-vault-config-operator/archive-v6/sprint-status.yaml` to reflect the current state (e.g. `review` or `done`).
    Output: GATE_RESULT: sprint_status_updated = PASS"""

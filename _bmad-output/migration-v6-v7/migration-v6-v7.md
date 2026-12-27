@@ -1,0 +1,472 @@
+---
+type: migration
+title: Move v6 planning and implementation artifacts into the v7 initiative layout
+status: done
+created: 2026-12-27
+---
+
+# Method v6 to v7 migration
+
+## Answers
+
+- Planning folder: `_bmad-output/planning-artifacts` (`epics.md`, phase1 and phase2 analyses). Implementation folder: `_bmad-output/implementation-artifacts` (story records, retrospectives, sprint-status, deferred-work). Confirmed from config; none named elsewhere.
+- Workspace / separate store history: No. Keep the store in this repository.
+- Finish in-progress stories in v6 first: not applicable; no story is in-progress or in review.
+- Fold unstarted story files: yes (default); every tracked story is `done`, so every build record becomes a plan.
+- Epic status reconciliation: preserve tracked `done`. Epic 17 is tracked `in-progress` while every story is `done`; set it to `done`.
+- Epic 18 named `vap-migration` as an initiative label. `_bmad-output/vap-migration/` stays in place. Active initiative becomes `initiative-vault-config-operator`.
+- Approval: the request to run the needed migrations is recorded as approval of these defaults.
+
+## Backup
+
+`.v6-v7-migration-backup-20261227-1142`
+
+## Moves
+
+- `_bmad-output/initiative-vault-config-operator/` -> `_bmad-output/initiative-vault-config-operator/`
+- phase analysis files become document folders named after their stems
+- `epics.md`, `sprint-status.yaml`, and story build records used as plans stay live or move to `archive-v6/` as the guide requires
+- story build records -> `initiative-vault-config-operator/tickets/<epic>/tickets/story-<slug>-plan.md`
+- retrospectives -> `initiative-vault-config-operator/tickets/<epic>/epic-<slug>-retrospective.md`
+- `deferred-work.md` -> initiative folder
+- `walkthrough-17-0/` -> epic 17 folder
+
+## Left in place
+
+- `party-mode/`: v7 party mode reads its memory there
+- `project-context.md`: `bmad-project-context` offers to absorb it
+- `_bmad-output/vap-migration/`: later v7-style work folder, not part of the v6 planning/implementation pair
+- root `plan-*.md` files: not recognized as v6 planning or implementation records
+- `_bmad/tea/` leftovers are owned by the TEA migration
+
+## Unmatched implementation files
+
+- none
+
+## Story entries
+
+- Epic 1 story 1.1: entry 1, v6_key `1-1-unit-tests-tomap-and-isequivalenttodesiredstate-simple-standard-types`, status `done`
+- Epic 1 story 1.2: entry 2, v6_key `1-2-unit-tests-tomap-and-isequivalenttodesiredstate-engine-mount-types`, status `done`
+- Epic 1 story 1.3: entry 3, v6_key `1-3-unit-tests-tomap-and-isequivalenttodesiredstate-database-engine-types`, status `done`
+- Epic 1 story 1.4: entry 4, v6_key `1-4-unit-tests-tomap-and-isequivalenttodesiredstate-auth-engine-config-types`, status `done`
+- Epic 1 story 1.5: entry 5, v6_key `1-5-unit-tests-tomap-and-isequivalenttodesiredstate-secret-engine-config-role-types`, status `done`
+- Epic 1 story 1.6: entry 6, v6_key `1-6-unit-tests-tomap-and-isequivalenttodesiredstate-remaining-types`, status `done`
+- Epic 2 story 2.0: entry 0, v6_key `2-0-stabilize-integration-test-infrastructure`, status `done`
+- Epic 2 story 2.1: entry 1, v6_key `2-1-add-update-scenarios-to-vaultsecret-integration-tests`, status `done`
+- Epic 2 story 2.2: entry 2, v6_key `2-2-add-update-scenarios-to-randomsecret-integration-tests`, status `done`
+- Epic 2 story 2.3: entry 3, v6_key `2-3-add-update-scenarios-to-entity-and-entityalias-integration-tests`, status `done`
+- Epic 2 story 2.4: entry 4, v6_key `2-4-add-update-scenarios-to-pki-and-databasesecretenginestaticrole-integration-tests`, status `done`
+- Epic 3 story 3.1: entry 1, v6_key `3-1-integration-tests-for-policy-type`, status `done`
+- Epic 3 story 3.2: entry 2, v6_key `3-2-integration-tests-for-passwordpolicy-type`, status `done`
+- Epic 3 story 3.3: entry 3, v6_key `3-3-integration-tests-for-secretenginemount-type`, status `done`
+- Epic 3 story 3.4: entry 4, v6_key `3-4-integration-tests-for-authenginemount-type`, status `done`
+- Epic 4 story 4.1: entry 1, v6_key `4-1-integration-tests-for-kubernetesauthengineconfig-and-kubernetesauthenginerole`, status `done`
+- Epic 4 story 4.2: entry 2, v6_key `4-2-integration-tests-for-ldapauthengineconfig-and-ldapauthenginegroup`, status `done`
+- Epic 4 story 4.3: entry 3, v6_key `4-3-integration-tests-for-jwtoidcauthengineconfig-and-jwtoidcauthenginerole`, status `done`
+- Epic 5 story 5.1: entry 1, v6_key `5-1-integration-tests-for-databasesecretengineconfig-and-databasesecretenginerole`, status `done`
+- Epic 5 story 5.2: entry 2, v6_key `5-2-integration-tests-for-rabbitmq-secret-engine-types`, status `done`
+- Epic 5 story 5.3: entry 3, v6_key `5-3-integration-tests-for-remaining-secret-engine-types`, status `done`
+- Epic 6 story 6.1: entry 1, v6_key `6-1-integration-tests-for-group-and-groupalias-types`, status `done`
+- Epic 6 story 6.2: entry 2, v6_key `6-2-integration-tests-for-identity-oidc-types`, status `done`
+- Epic 6 story 6.3: entry 3, v6_key `6-3-integration-tests-for-identity-token-types`, status `done`
+- Epic 6 story 6.4: entry 4, v6_key `6-4-integration-tests-for-audit-types`, status `done`
+- Epic 7 story 7.1: entry 1, v6_key `7-1-webhook-validation-tests-for-immutable-spec-path-rule`, status `done`
+- Epic 7 story 7.2: entry 2, v6_key `7-2-unit-tests-for-prepareinternalvalues-credential-resolution`, status `done`
+- Epic 7 story 7.3: entry 3, v6_key `7-3-error-path-integration-tests`, status `done`
+- Epic 7 story 7.4: entry 4, v6_key `7-4-audit-vault-api-responses-and-harden-isequivalenttodesiredstate-extra-field-handling`, status `done`
+- Epic 7 story 7.5: entry 5, v6_key `7-5-drift-detection-integration-tests`, status `done`
+- Epic 7 story 7.0: entry 0, v6_key `7-0-refactor-randomsecret-test-shared-fixtures`, status `done`
+- Epic R1 story R1.1: entry 1, v6_key `R1-1-correctness-fixes-context-keys-pki-bug-webhook-loggers-tostring`, status `done`
+- Epic R1 story R1.2a: entry 2a, v6_key `R1-2a-fix-unchecked-error-returns-errcheck`, status `done`
+- Epic R1 story R1.2b: entry 2b, v6_key `R1-2b-remove-deprecated-rand-seed`, status `done`
+- Epic R1 story R1.2c: entry 2c, v6_key `R1-2c-lint-green-gate-verify-full-compliance`, status `done`
+- Epic R1 story R1.3: entry 3, v6_key `R1-3-dependency-modernization-drop-deprecated-replace-handrolled`, status `done`
+- Epic R1 story R1.4: entry 4, v6_key `R1-4-test-decoder-generics-rewrite`, status `done`
+- Epic R1 story R1.5: entry 5, v6_key `R1-5-reconciler-struct-deduplication`, status `done`
+- Epic R1 story R1.6: entry 6, v6_key `R1-6-interface-to-any-sweep`, status `done`
+- Epic R1 story R1.7: entry 7, v6_key `R1-7-bundle-example-annotations-for-entity-and-entityalias`, status `done`
+- Epic R1 story R1.8: entry 8, v6_key `R1-8-populate-owned-crd-descriptions-for-community-operators-bundle`, status `done`
+- Epic R1 story R1.9: entry 9, v6_key `R1-9-declare-csv-min-kube-version`, status `done`
+- Epic D1 story D1.1: entry 1, v6_key `d1-1-create-documentation-template-and-pattern-guide`, status `done`
+- Epic D1 story D1.2: entry 2, v6_key `d1-2-document-certauthengineconfig-and-certauthenginerole`, status `done`
+- Epic D1 story D1.3: entry 3, v6_key `d1-3-fix-broken-links-and-field-naming-inconsistencies`, status `done`
+- Epic D1 story D1.0a: entry 0a, v6_key `d1-0a-fix-lasttransitiontime-misuse-requeueafter-drift-detection`, status `done`
+- Epic D1 story D1.0b: entry 0b, v6_key `d1-0b-update-drift-detection-tests-for-requeueafter`, status `done`
+- Epic D1 story D1.0c: entry 0c, v6_key `d1-0c-populate-remaining-owned-crd-descriptions`, status `done`
+- Epic D2 story D2.1: entry 1, v6_key `d2-1-create-auth-engines-directory-structure-and-index-page`, status `done`
+- Epic D2 story D2.2: entry 2, v6_key `d2-2-standardize-kubernetes-auth-engine-docs`, status `done`
+- Epic D2 story D2.3: entry 3, v6_key `d2-3-standardize-ldap-auth-engine-docs`, status `done`
+- Epic D2 story D2.4: entry 4, v6_key `d2-4-standardize-jwt-oidc-auth-engine-docs`, status `done`
+- Epic D2 story D2.5: entry 5, v6_key `d2-5-standardize-gcp-and-azure-auth-engine-docs`, status `done`
+- Epic D3 story D3.1: entry 1, v6_key `d3-1-create-secret-engines-directory-structure-and-index-page`, status `done`
+- Epic D3 story D3.2: entry 2, v6_key `d3-2-standardize-database-secret-engine-docs`, status `done`
+- Epic D3 story D3.3: entry 3, v6_key `d3-3-standardize-pki-and-rabbitmq-secret-engine-docs`, status `done`
+- Epic D3 story D3.4: entry 4, v6_key `d3-4-standardize-github-quay-kubernetes-and-azure-secret-engine-docs`, status `done`
+- Epic D4 story D4.1: entry 1, v6_key `d4-1-create-example-yaml-files-for-each-auth-engine`, status `done`
+- Epic D4 story D4.2: entry 2, v6_key `d4-2-create-example-yaml-files-for-each-secret-engine`, status `done`
+- Epic D4 story D4.3: entry 3, v6_key `d4-3-create-additional-end-to-end-examples`, status `done`
+- Epic 7.5 story 7.5.1: entry 1, v6_key `7-5-1-ldap-auth-engine-types-annotation-refactor`, status `done`
+- Epic 7.5 story 7.5.2: entry 2, v6_key `7-5-2-jwtoidc-auth-engine-types-annotation-refactor`, status `done`
+- Epic 7.5 story 7.5.3: entry 3, v6_key `7-5-3-kubernetes-auth-and-secret-engine-types-annotation-refactor`, status `done`
+- Epic 7.5 story 7.5.3a: entry 3a, v6_key `7-5-3a-unstructured-fixture-creation-for-crd-defaulting`, status `done`
+- Epic 7.5 story 7.5.4: entry 4, v6_key `7-5-4-azure-and-gcp-auth-secret-engine-types-annotation-refactor`, status `done`
+- Epic 7.5 story 7.5.5: entry 5, v6_key `7-5-5-pki-secret-engine-types-annotation-refactor`, status `done`
+- Epic 7.5 story 7.5.6: entry 6, v6_key `7-5-6-identity-and-remaining-types-annotation-refactor`, status `done`
+- Epic 7.5 story 7.5.7: entry 7, v6_key `7-5-7-validation-marker-sweep-enum-pattern-minlength-maxlength`, status `done`
+- Epic 8 story 8.1: entry 1, v6_key `8-1-upgrade-go-from-1-22-to-1-26`, status `done`
+- Epic 8 story 8.2: entry 2, v6_key `8-2-upgrade-controller-runtime-and-k8s-libs`, status `done`
+- Epic 8 story 8.3: entry 3, v6_key `8-3-upgrade-makefile-k8s-coupled-tool-versions`, status `done`
+- Epic 8 story 8.4: entry 4, v6_key `8-4-adapt-ci-pipeline-and-dockerfiles-for-new-versions`, status `done`
+- Epic 9 story 9.0: entry 0, v6_key `9-0-fix-rabbitmq-vhost-vhosttopic-serialization-bug`, status `done`
+- Epic 9 story 9.1: entry 1, v6_key `9-1-upgrade-vault-api-from-v1-14-to-v1-23`, status `done`
+- Epic 9 story 9.2: entry 2, v6_key `9-2-upgrade-test-dependencies-ginkgo-gomega`, status `done`
+- Epic 9 story 9.3: entry 3, v6_key `9-3-upgrade-peripheral-and-security-dependencies`, status `done`
+- Epic 9 story 9.4: entry 4, v6_key `9-4-evaluate-and-plan-pkg-errors-migration`, status `done`
+- Epic 9 story 9.5: entry 5, v6_key `9-5-upgrade-vault-version-in-integration-test-infrastructure`, status `done`
+- Epic 10 story 10.0: entry 0, v6_key `10-0-migrate-project-layout-from-gov3-to-gov4`, status `done`
+- Epic 10 story 10.0a: entry 0a, v6_key `10-0a-kustomize-v3-to-v5-syntax-migration`, status `done`
+- Epic 10 story 10.1: entry 1, v6_key `10-1-upgrade-operator-sdk-from-v1-31-to-v1-42`, status `done`
+- Epic 10 story 10.2: entry 2, v6_key `10-2-upgrade-helm-from-v3-11-to-v4`, status `done`
+- Epic 10 story 10.3: entry 3, v6_key `10-3-upgrade-golangci-lint-from-v1-59-to-v2`, status `done`
+- Epic 10 story 10.4: entry 4, v6_key `10-4-upgrade-opm-and-kustomize`, status `done`
+- Epic 10 story 10.5: entry 5, v6_key `10-5-remove-kube-rbac-proxy-enable-authn-authz`, status `done`
+- Epic 10 story 10.6: entry 6, v6_key `10-6-helm-chart-kube-rbac-proxy-removal-and-metrics-rearchitecture`, status `done`
+- Epic 10 story 10.7: entry 7, v6_key `10-7-ci-pipeline-adaptation-and-end-to-end-validation`, status `done`
+- Epic 11 story 11.1: entry 1, v6_key `11-1-aws-secret-engine-config-and-role-crds`, status `done`
+- Epic 11 story 11.2: entry 2, v6_key `11-2-transit-secret-engine-config-and-key-crds`, status `done`
+- Epic 11 story 11.3: entry 3, v6_key `11-3-ssh-secret-engine-config-and-role-crds`, status `done`
+- Epic 12 story 12.1: entry 1, v6_key `12-1-consul-secret-engine-config-and-role-crds`, status `done`
+- Epic 12 story 12.2: entry 2, v6_key `12-2-gcp-secret-engine-config-and-role-crds`, status `done`
+- Epic 12 story 12.3: entry 3, v6_key `12-3-ldap-ad-secret-engine-config-and-role-crds`, status `done`
+- Epic 13 story 13.0: entry 0, v6_key `13-0-retroactive-documentation-for-epics-11-12-secret-engines`, status `done`
+- Epic 13 story 13.1: entry 1, v6_key `13-1-nomad-secret-engine-config-and-role-crds`, status `done`
+- Epic 13 story 13.2: entry 2, v6_key `13-2-totp-secret-engine-key-crd`, status `done`
+- Epic 13 story 13.3: entry 3, v6_key `13-3-mongodb-atlas-secret-engine-config-and-role-crds`, status `done`
+- Epic 13 story 13.4: entry 4, v6_key `13-4-terraform-cloud-secret-engine-config-and-role-crds`, status `done`
+- Epic 14 story 14.1: entry 1, v6_key `14-1-approle-auth-engine-config-and-role-crds`, status `done`
+- Epic 14 story 14.2: entry 2, v6_key `14-2-aws-auth-engine-config-and-role-crds`, status `done`
+- Epic 15 story 15.1: entry 1, v6_key `15-1-userpass-auth-engine-user-crd`, status `done`
+- Epic 15 story 15.2: entry 2, v6_key `15-2-github-auth-engine-config-and-team-org-mapping-crds`, status `done`
+- Epic 15 story 15.3: entry 3, v6_key `15-3-okta-auth-engine-config-and-group-crds`, status `done`
+- Epic 16 story 16.1: entry 1, v6_key `16-1-radius-auth-engine-config-and-user-crds`, status `done`
+- Epic 16 story 16.2: entry 2, v6_key `16-2-alicloud-auth-engine-config-and-role-crds`, status `done`
+- Epic 16 story 16.3: entry 3, v6_key `16-3-oci-auth-engine-config-and-role-crds`, status `done`
+- Epic 16 story 16.4: entry 4, v6_key `16-4-kerberos-auth-engine-config-and-ldap-group-crds`, status `done`
+- Epic 16 story 16.5: entry 5, v6_key `16-5-cloud-foundry-auth-engine-config-and-role-crds`, status `done`
+- Epic 17 story 17.0: entry 0, v6_key `17-0-vault-api-observability-metrics-and-reconcile-trace-logging`, status `done`
+- Epic 17 story 17.1: entry 1, v6_key `17-1-quota-management-crds-quotaconfig-ratelimitquota-leasecountquota`, status `done`
+- Epic 17 story 17.2: entry 2, v6_key `17-2-system-config-singleton-crds-corsconfig-keyrotationconfig`, status `done`
+- Epic 17 story 17.3: entry 3, v6_key `17-3-rotation-policy-crd`, status `done`
+- Epic 17 story 17.4: entry 4, v6_key `17-4-ui-and-observability-crds-uicustomheader-loggerconfig`, status `done`
+- Epic 17 story 17.5: entry 5, v6_key `17-5-reflective-tomap-and-vaultobject-interface-simplification`, status `done`
+- Epic 17 story 17.6: entry 6, v6_key `17-6-generic-reconciler-and-error-handling-enforcement`, status `done`
+- Epic 18 story 18.1: entry 1, v6_key `18-1-vap-infrastructure-and-universal-immutability-policies`, status `done`
+- Epic 18 story 18.2: entry 2, v6_key `18-2-credential-source-and-crd-specific-vaps`, status `done`
+- Epic 18 story 18.3: entry 3, v6_key `18-3-webhook-code-removal-and-residual-webhook-cleanup-and-csv-version-bump`, status `done`
+- Epic 18 story 18.4: entry 4, v6_key `18-4-vap-test-suite-envtest-and-integration-coverage`, status `done`
+- Epic 18 story 18.5: entry 5, v6_key `18-5-documentation-vap-approach-and-admission-control-guide`, status `done`
+- Epic 18 story 18.6: entry 6, v6_key `18-6-project-context-and-sprint-status-finalization`, status `done`
+- Epic 18 story 18.1.1: entry 11, v6_key `18-1-1-target-namespace-guard-vap`, status `done`
+
+## Missing baselines
+
+- story-unit-tests-for-tomap-and-isequivalenttodesiredstate-simple-standard-types-plan.md
+- story-unit-tests-for-tomap-and-isequivalenttodesiredstate-engine-mount-types-plan.md
+- story-unit-tests-for-tomap-and-isequivalenttodesiredstate-database-engine-types-complex-plan.md
+- story-unit-tests-for-tomap-and-isequivalenttodesiredstate-auth-engine-config-types-plan.md
+- story-unit-tests-for-tomap-and-isequivalenttodesiredstate-secret-engine-config-role-types-plan.md
+- story-unit-tests-for-tomap-and-isequivalenttodesiredstate-remaining-types-plan.md
+- story-stabilize-integration-test-infrastructure-plan.md
+- story-add-update-scenarios-to-vaultsecret-integration-tests-plan.md
+- story-add-update-scenarios-to-randomsecret-integration-tests-plan.md
+- story-add-update-scenarios-to-entity-and-entityalias-integration-tests-plan.md
+- story-add-update-scenarios-to-pki-and-databasesecretenginestaticrole-integration-tests-plan.md
+- story-integration-tests-for-policy-type-plan.md
+- story-integration-tests-for-passwordpolicy-type-plan.md
+- story-integration-tests-for-secretenginemount-type-plan.md
+- story-integration-tests-for-authenginemount-type-plan.md
+- story-integration-tests-for-kubernetesauthengineconfig-and-kubernetesauthenginerole-plan.md
+- story-integration-tests-for-ldapauthengineconfig-and-ldapauthenginegroup-plan.md
+- story-integration-tests-for-jwtoidcauthengineconfig-and-jwtoidcauthenginerole-plan.md
+- story-integration-tests-for-databasesecretengineconfig-and-databasesecretenginerole-plan.md
+- story-integration-tests-for-rabbitmq-secret-engine-types-plan.md
+- story-integration-tests-for-remaining-secret-engine-types-plan.md
+- story-integration-tests-for-group-and-groupalias-types-plan.md
+- story-integration-tests-for-identity-oidc-types-plan.md
+- story-integration-tests-for-identity-token-types-plan.md
+- story-integration-tests-for-audit-types-plan.md
+- story-webhook-validation-tests-for-immutable-spec-path-rule-plan.md
+- story-unit-tests-for-prepareinternalvalues-credential-resolution-plan.md
+- story-error-path-integration-tests-plan.md
+- story-audit-vault-api-responses-and-harden-isequivalenttodesiredstate-extra-field-handling-plan.md
+- story-drift-detection-integration-tests-plan.md
+- story-refactor-randomsecret-test-shared-fixtures-plan.md
+- story-correctness-fixes-context-keys-pki-bug-webhook-loggers-unsafe-tostring-plan.md
+- story-fix-unchecked-error-returns-errcheck-violations-plan.md
+- story-remove-deprecated-rand-seed-sa1019-plan.md
+- story-lint-green-gate-verify-full-lint-compliance-plan.md
+- story-dependency-modernization-drop-deprecated-packages-replace-hand-rolled-stdlib-equivalents-plan.md
+- story-test-decoder-generics-rewrite-plan.md
+- story-reconciler-struct-deduplication-plan.md
+- story-interface-to-any-sweep-plan.md
+- story-bundle-example-annotations-for-entity-and-entityalias-plan.md
+- story-populate-owned-crd-descriptions-for-community-operators-bundle-plan.md
+- story-declare-csv-minkubeversion-plan.md
+- story-create-documentation-template-and-pattern-guide-plan.md
+- story-document-certauthengineconfig-and-certauthenginerole-plan.md
+- story-fix-broken-links-and-field-naming-inconsistencies-plan.md
+- story-fix-lasttransitiontime-misuse-migrate-drift-detection-to-requeueafter-plan.md
+- story-update-drift-detection-tests-for-requeueafter-plan.md
+- story-populate-remaining-owned-crd-descriptions-plan.md
+- story-create-auth-engines-directory-structure-and-index-page-plan.md
+- story-standardize-kubernetes-auth-engine-docs-plan.md
+- story-standardize-ldap-auth-engine-docs-plan.md
+- story-standardize-jwt-oidc-auth-engine-docs-plan.md
+- story-standardize-gcp-and-azure-auth-engine-docs-plan.md
+- story-create-secret-engines-directory-structure-and-index-page-plan.md
+- story-standardize-database-secret-engine-docs-plan.md
+- story-standardize-pki-and-rabbitmq-secret-engine-docs-plan.md
+- story-standardize-github-quay-kubernetes-and-azure-secret-engine-docs-plan.md
+- story-create-example-yaml-files-for-each-auth-engine-plan.md
+- story-create-example-yaml-files-for-each-secret-engine-plan.md
+- story-create-additional-end-to-end-examples-plan.md
+- story-ldap-auth-engine-types-annotation-refactor-plan.md
+- story-jwt-oidc-auth-engine-types-annotation-refactor-plan.md
+- story-kubernetes-auth-secret-engine-types-annotation-refactor-plan.md
+- story-unstructured-fixture-creation-for-crd-defaulting-plan.md
+- story-azure-gcp-auth-secret-engine-types-annotation-refactor-plan.md
+- story-pki-secret-engine-types-annotation-refactor-plan.md
+- story-identity-remaining-types-annotation-refactor-plan.md
+- story-validation-marker-sweep-enum-pattern-minlength-maxlength-plan.md
+- story-upgrade-go-from-1-22-to-1-26-plan.md
+- story-upgrade-controller-runtime-v0-17-v0-24-and-k8s-libs-v0-29-v0-36-plan.md
+- story-upgrade-makefile-k8s-coupled-tool-versions-plan.md
+- story-adapt-ci-pipeline-and-dockerfiles-for-new-versions-plan.md
+- story-fix-rabbitmq-vhost-vhosttopic-multi-entry-serialization-bug-plan.md
+- story-upgrade-hashicorp-vault-api-from-v1-14-to-v1-23-plan.md
+- story-upgrade-test-dependencies-ginkgo-gomega-plan.md
+- story-upgrade-peripheral-and-security-dependencies-plan.md
+- story-evaluate-and-plan-pkg-errors-migration-plan.md
+- story-upgrade-vault-version-in-integration-test-infrastructure-to-2-0-3-plan.md
+- story-migrate-project-layout-from-go-v3-to-go-v4-plan.md
+- story-kustomize-v3-v5-syntax-migration-plan.md
+- story-upgrade-operator-sdk-from-v1-31-to-v1-42-plan.md
+- story-upgrade-helm-from-v3-11-to-v4-x-plan.md
+- story-upgrade-golangci-lint-from-v1-59-to-v2-x-plan.md
+- story-upgrade-opm-and-kustomize-plan.md
+- story-remove-kube-rbac-proxy-and-enable-controller-runtime-authn-authz-plan.md
+- story-helm-chart-kube-rbac-proxy-removal-and-metrics-rearchitecture-plan.md
+- story-ci-pipeline-adaptation-and-end-to-end-validation-plan.md
+- story-aws-secret-engine-config-and-role-crds-plan.md
+- story-transit-secret-engine-config-and-key-crds-plan.md
+- story-ssh-secret-engine-config-and-role-crds-plan.md
+- story-consul-secret-engine-config-and-role-crds-plan.md
+- story-gcp-secret-engine-config-and-role-crds-plan.md
+- story-ldap-ad-secret-engine-config-and-role-crds-plan.md
+- story-retroactive-documentation-for-epics-11-12-secret-engines-plan.md
+- story-nomad-secret-engine-config-and-role-crds-plan.md
+- story-totp-secret-engine-key-crd-plan.md
+- story-mongodb-atlas-secret-engine-config-and-role-crds-plan.md
+- story-terraform-cloud-secret-engine-config-and-role-crds-plan.md
+- story-approle-auth-engine-config-and-role-crds-plan.md
+- story-aws-auth-engine-config-and-role-crds-plan.md
+- story-userpass-auth-engine-user-crd-plan.md
+- story-github-auth-engine-config-and-team-org-mapping-crds-plan.md
+- story-okta-auth-engine-config-and-group-crds-plan.md
+- story-radius-auth-engine-config-and-user-crds-plan.md
+- story-alicloud-auth-engine-config-and-role-crds-plan.md
+- story-oci-auth-engine-config-and-role-crds-plan.md
+- story-kerberos-auth-engine-config-and-ldap-group-crds-plan.md
+- story-cloud-foundry-auth-engine-config-and-role-crds-plan.md
+- story-vault-api-observability-http-metrics-reconcile-trace-logging-plan.md
+- story-quota-management-crds-quotaconfig-ratelimitquota-leasecountquota-plan.md
+- story-system-configuration-singleton-crds-corsconfig-keyrotationconfig-plan.md
+- story-rotation-policy-crd-plan.md
+- story-ui-and-observability-crds-uicustomheader-loggerconfig-plan.md
+- story-reflective-tomap-via-vault-struct-tags-vaultobject-interface-simplification-plan.md
+- story-generic-reconciler-error-handling-enforcement-plan.md
+- story-vap-infrastructure-universal-immutability-policies-plan.md
+- story-credential-source-crd-specific-vaps-plan.md
+- story-webhook-code-removal-residual-webhook-cleanup-csv-version-bump-plan.md
+- story-vap-test-suite-envtest-integration-coverage-plan.md
+- story-documentation-vap-approach-admission-control-guide-plan.md
+- story-project-context-sprint-status-finalization-plan.md
+- story-target-namespace-guard-vap-plan.md
+
+## Path map
+
+- `_bmad-output/implementation-artifacts/1-1-unit-tests-tomap-and-isequivalenttodesiredstate-simple-standard-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-core-declarative-logic-unit-tests/tickets/story-unit-tests-for-tomap-and-isequivalenttodesiredstate-simple-standard-types-plan.md`
+- `_bmad-output/implementation-artifacts/1-2-unit-tests-tomap-and-isequivalenttodesiredstate-engine-mount-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-core-declarative-logic-unit-tests/tickets/story-unit-tests-for-tomap-and-isequivalenttodesiredstate-engine-mount-types-plan.md`
+- `_bmad-output/implementation-artifacts/1-3-unit-tests-tomap-and-isequivalenttodesiredstate-database-engine-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-core-declarative-logic-unit-tests/tickets/story-unit-tests-for-tomap-and-isequivalenttodesiredstate-database-engine-types-complex-plan.md`
+- `_bmad-output/implementation-artifacts/1-4-unit-tests-tomap-and-isequivalenttodesiredstate-auth-engine-config-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-core-declarative-logic-unit-tests/tickets/story-unit-tests-for-tomap-and-isequivalenttodesiredstate-auth-engine-config-types-plan.md`
+- `_bmad-output/implementation-artifacts/1-5-unit-tests-tomap-and-isequivalenttodesiredstate-secret-engine-config-role-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-core-declarative-logic-unit-tests/tickets/story-unit-tests-for-tomap-and-isequivalenttodesiredstate-secret-engine-config-role-types-plan.md`
+- `_bmad-output/implementation-artifacts/1-6-unit-tests-tomap-and-isequivalenttodesiredstate-remaining-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-core-declarative-logic-unit-tests/tickets/story-unit-tests-for-tomap-and-isequivalenttodesiredstate-remaining-types-plan.md`
+- `_bmad-output/implementation-artifacts/10-0-migrate-project-layout-from-gov3-to-gov4.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-migrate-project-layout-from-go-v3-to-go-v4-plan.md`
+- `_bmad-output/implementation-artifacts/10-0a-kustomize-v3-to-v5-syntax-migration.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-kustomize-v3-v5-syntax-migration-plan.md`
+- `_bmad-output/implementation-artifacts/10-1-upgrade-operator-sdk-from-v1-31-to-v1-42.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-upgrade-operator-sdk-from-v1-31-to-v1-42-plan.md`
+- `_bmad-output/implementation-artifacts/10-2-upgrade-helm-from-v3-11-to-v4.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-upgrade-helm-from-v3-11-to-v4-x-plan.md`
+- `_bmad-output/implementation-artifacts/10-3-upgrade-golangci-lint-from-v1-59-to-v2.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-upgrade-golangci-lint-from-v1-59-to-v2-x-plan.md`
+- `_bmad-output/implementation-artifacts/10-4-upgrade-opm-and-kustomize.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-upgrade-opm-and-kustomize-plan.md`
+- `_bmad-output/implementation-artifacts/10-5-remove-kube-rbac-proxy-enable-authn-authz.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-remove-kube-rbac-proxy-and-enable-controller-runtime-authn-authz-plan.md`
+- `_bmad-output/implementation-artifacts/10-6-helm-chart-kube-rbac-proxy-removal-and-metrics-rearchitecture.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-helm-chart-kube-rbac-proxy-removal-and-metrics-rearchitecture-plan.md`
+- `_bmad-output/implementation-artifacts/10-7-ci-pipeline-adaptation-and-end-to-end-validation.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-operator-sdk-build-tooling-upgrades-metrics-modernization/tickets/story-ci-pipeline-adaptation-and-end-to-end-validation-plan.md`
+- `_bmad-output/implementation-artifacts/11-1-aws-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-high-priority-missing-secret-engines-aws-transit-ssh/tickets/story-aws-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/11-2-transit-secret-engine-config-and-key-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-high-priority-missing-secret-engines-aws-transit-ssh/tickets/story-transit-secret-engine-config-and-key-crds-plan.md`
+- `_bmad-output/implementation-artifacts/11-3-ssh-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-high-priority-missing-secret-engines-aws-transit-ssh/tickets/story-ssh-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/12-1-consul-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-medium-priority-missing-secret-engines-consul-gcp-ldap-ad/tickets/story-consul-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/12-2-gcp-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-medium-priority-missing-secret-engines-consul-gcp-ldap-ad/tickets/story-gcp-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/12-3-ldap-ad-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-medium-priority-missing-secret-engines-consul-gcp-ldap-ad/tickets/story-ldap-ad-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/13-0-retroactive-documentation-for-epics-11-12-secret-engines.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-secret-engines-nomad-totp-mongodb-atlas-terraform-cloud/tickets/story-retroactive-documentation-for-epics-11-12-secret-engines-plan.md`
+- `_bmad-output/implementation-artifacts/13-1-nomad-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-secret-engines-nomad-totp-mongodb-atlas-terraform-cloud/tickets/story-nomad-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/13-2-totp-secret-engine-key-crd.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-secret-engines-nomad-totp-mongodb-atlas-terraform-cloud/tickets/story-totp-secret-engine-key-crd-plan.md`
+- `_bmad-output/implementation-artifacts/13-3-mongodb-atlas-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-secret-engines-nomad-totp-mongodb-atlas-terraform-cloud/tickets/story-mongodb-atlas-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/13-4-terraform-cloud-secret-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-secret-engines-nomad-totp-mongodb-atlas-terraform-cloud/tickets/story-terraform-cloud-secret-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/14-1-approle-auth-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-high-priority-missing-auth-methods-approle-aws/tickets/story-approle-auth-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/14-2-aws-auth-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-high-priority-missing-auth-methods-approle-aws/tickets/story-aws-auth-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/15-1-userpass-auth-engine-user-crd.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-medium-priority-missing-auth-methods-userpass-github-okta/tickets/story-userpass-auth-engine-user-crd-plan.md`
+- `_bmad-output/implementation-artifacts/15-2-github-auth-engine-config-and-team-org-mapping-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-medium-priority-missing-auth-methods-userpass-github-okta/tickets/story-github-auth-engine-config-and-team-org-mapping-crds-plan.md`
+- `_bmad-output/implementation-artifacts/15-3-okta-auth-engine-config-and-group-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-medium-priority-missing-auth-methods-userpass-github-okta/tickets/story-okta-auth-engine-config-and-group-crds-plan.md`
+- `_bmad-output/implementation-artifacts/16-1-radius-auth-engine-config-and-user-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-auth-methods-radius-alicloud-oci-kerberos-cf/tickets/story-radius-auth-engine-config-and-user-crds-plan.md`
+- `_bmad-output/implementation-artifacts/16-2-alicloud-auth-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-auth-methods-radius-alicloud-oci-kerberos-cf/tickets/story-alicloud-auth-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/16-3-oci-auth-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-auth-methods-radius-alicloud-oci-kerberos-cf/tickets/story-oci-auth-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/16-4-kerberos-auth-engine-config-and-ldap-group-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-auth-methods-radius-alicloud-oci-kerberos-cf/tickets/story-kerberos-auth-engine-config-and-ldap-group-crds-plan.md`
+- `_bmad-output/implementation-artifacts/16-5-cloud-foundry-auth-engine-config-and-role-crds.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-lower-priority-missing-auth-methods-radius-alicloud-oci-kerberos-cf/tickets/story-cloud-foundry-auth-engine-config-and-role-crds-plan.md`
+- `_bmad-output/implementation-artifacts/17-0-vault-api-observability-metrics-and-reconcile-trace-logging.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-vault-api-observability-http-metrics-reconcile-trace-logging-plan.md`
+- `_bmad-output/implementation-artifacts/17-1-quota-management-crds-quotaconfig-ratelimitquota-leasecountquota.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-quota-management-crds-quotaconfig-ratelimitquota-leasecountquota-plan.md`
+- `_bmad-output/implementation-artifacts/17-2-system-config-singleton-crds-corsconfig-keyrotationconfig.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-system-configuration-singleton-crds-corsconfig-keyrotationconfig-plan.md`
+- `_bmad-output/implementation-artifacts/17-3-rotation-policy-crd.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-rotation-policy-crd-plan.md`
+- `_bmad-output/implementation-artifacts/17-4-ui-and-observability-crds-uicustomheader-loggerconfig.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-ui-and-observability-crds-uicustomheader-loggerconfig-plan.md`
+- `_bmad-output/implementation-artifacts/17-5-reflective-tomap-and-vaultobject-interface-simplification.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-reflective-tomap-via-vault-struct-tags-vaultobject-interface-simplification-plan.md`
+- `_bmad-output/implementation-artifacts/17-6-generic-reconciler-and-error-handling-enforcement.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/tickets/story-generic-reconciler-error-handling-enforcement-plan.md`
+- `_bmad-output/implementation-artifacts/18-1-1-target-namespace-guard-vap.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-target-namespace-guard-vap-plan.md`
+- `_bmad-output/implementation-artifacts/18-1-vap-infrastructure-and-universal-immutability-policies.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-vap-infrastructure-universal-immutability-policies-plan.md`
+- `_bmad-output/implementation-artifacts/18-2-credential-source-and-crd-specific-vaps.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-credential-source-crd-specific-vaps-plan.md`
+- `_bmad-output/implementation-artifacts/18-3-webhook-code-removal-and-residual-webhook-cleanup-and-csv-version-bump.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-webhook-code-removal-residual-webhook-cleanup-csv-version-bump-plan.md`
+- `_bmad-output/implementation-artifacts/18-4-vap-test-suite-envtest-and-integration-coverage.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-vap-test-suite-envtest-integration-coverage-plan.md`
+- `_bmad-output/implementation-artifacts/18-5-documentation-vap-approach-and-admission-control-guide.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-documentation-vap-approach-admission-control-guide-plan.md`
+- `_bmad-output/implementation-artifacts/18-6-project-context-and-sprint-status-finalization.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-project-context-sprint-status-finalization-plan.md`
+- `_bmad-output/implementation-artifacts/2-0-stabilize-integration-test-infrastructure.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-integration-test-update-scenarios/tickets/story-stabilize-integration-test-infrastructure-plan.md`
+- `_bmad-output/implementation-artifacts/2-1-add-update-scenarios-to-vaultsecret-integration-tests.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-integration-test-update-scenarios/tickets/story-add-update-scenarios-to-vaultsecret-integration-tests-plan.md`
+- `_bmad-output/implementation-artifacts/2-2-add-update-scenarios-to-randomsecret-integration-tests.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-integration-test-update-scenarios/tickets/story-add-update-scenarios-to-randomsecret-integration-tests-plan.md`
+- `_bmad-output/implementation-artifacts/2-3-add-update-scenarios-to-entity-and-entityalias-integration-tests.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-integration-test-update-scenarios/tickets/story-add-update-scenarios-to-entity-and-entityalias-integration-tests-plan.md`
+- `_bmad-output/implementation-artifacts/2-4-add-update-scenarios-to-pki-and-databasesecretenginestaticrole-integration-tests.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-integration-test-update-scenarios/tickets/story-add-update-scenarios-to-pki-and-databasesecretenginestaticrole-integration-tests-plan.md`
+- `_bmad-output/implementation-artifacts/3-1-integration-tests-for-policy-type.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-foundation-type-integration-tests/tickets/story-integration-tests-for-policy-type-plan.md`
+- `_bmad-output/implementation-artifacts/3-2-integration-tests-for-passwordpolicy-type.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-foundation-type-integration-tests/tickets/story-integration-tests-for-passwordpolicy-type-plan.md`
+- `_bmad-output/implementation-artifacts/3-3-integration-tests-for-secretenginemount-type.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-foundation-type-integration-tests/tickets/story-integration-tests-for-secretenginemount-type-plan.md`
+- `_bmad-output/implementation-artifacts/3-4-integration-tests-for-authenginemount-type.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-foundation-type-integration-tests/tickets/story-integration-tests-for-authenginemount-type-plan.md`
+- `_bmad-output/implementation-artifacts/4-1-integration-tests-for-kubernetesauthengineconfig-and-kubernetesauthenginerole.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-integration-tests/tickets/story-integration-tests-for-kubernetesauthengineconfig-and-kubernetesauthenginerole-plan.md`
+- `_bmad-output/implementation-artifacts/4-2-integration-tests-for-ldapauthengineconfig-and-ldapauthenginegroup.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-integration-tests/tickets/story-integration-tests-for-ldapauthengineconfig-and-ldapauthenginegroup-plan.md`
+- `_bmad-output/implementation-artifacts/4-3-integration-tests-for-jwtoidcauthengineconfig-and-jwtoidcauthenginerole.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-integration-tests/tickets/story-integration-tests-for-jwtoidcauthengineconfig-and-jwtoidcauthenginerole-plan.md`
+- `_bmad-output/implementation-artifacts/5-1-integration-tests-for-databasesecretengineconfig-and-databasesecretenginerole.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-integration-tests/tickets/story-integration-tests-for-databasesecretengineconfig-and-databasesecretenginerole-plan.md`
+- `_bmad-output/implementation-artifacts/5-2-integration-tests-for-rabbitmq-secret-engine-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-integration-tests/tickets/story-integration-tests-for-rabbitmq-secret-engine-types-plan.md`
+- `_bmad-output/implementation-artifacts/5-3-integration-tests-for-remaining-secret-engine-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-integration-tests/tickets/story-integration-tests-for-remaining-secret-engine-types-plan.md`
+- `_bmad-output/implementation-artifacts/6-1-integration-tests-for-group-and-groupalias-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-identity-audit-integration-tests/tickets/story-integration-tests-for-group-and-groupalias-types-plan.md`
+- `_bmad-output/implementation-artifacts/6-2-integration-tests-for-identity-oidc-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-identity-audit-integration-tests/tickets/story-integration-tests-for-identity-oidc-types-plan.md`
+- `_bmad-output/implementation-artifacts/6-3-integration-tests-for-identity-token-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-identity-audit-integration-tests/tickets/story-integration-tests-for-identity-token-types-plan.md`
+- `_bmad-output/implementation-artifacts/6-4-integration-tests-for-audit-types.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-identity-audit-integration-tests/tickets/story-integration-tests-for-audit-types-plan.md`
+- `_bmad-output/implementation-artifacts/7-0-refactor-randomsecret-test-shared-fixtures.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-hardening-webhooks-error-paths-credential-resolution/tickets/story-refactor-randomsecret-test-shared-fixtures-plan.md`
+- `_bmad-output/implementation-artifacts/7-1-webhook-validation-tests-for-immutable-spec-path-rule.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-hardening-webhooks-error-paths-credential-resolution/tickets/story-webhook-validation-tests-for-immutable-spec-path-rule-plan.md`
+- `_bmad-output/implementation-artifacts/7-2-unit-tests-for-prepareinternalvalues-credential-resolution.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-hardening-webhooks-error-paths-credential-resolution/tickets/story-unit-tests-for-prepareinternalvalues-credential-resolution-plan.md`
+- `_bmad-output/implementation-artifacts/7-3-error-path-integration-tests.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-hardening-webhooks-error-paths-credential-resolution/tickets/story-error-path-integration-tests-plan.md`
+- `_bmad-output/implementation-artifacts/7-4-audit-vault-api-responses-and-harden-isequivalenttodesiredstate-extra-field-handling.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-hardening-webhooks-error-paths-credential-resolution/tickets/story-audit-vault-api-responses-and-harden-isequivalenttodesiredstate-extra-field-handling-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-1-ldap-auth-engine-types-annotation-refactor.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-ldap-auth-engine-types-annotation-refactor-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-2-jwtoidc-auth-engine-types-annotation-refactor.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-jwt-oidc-auth-engine-types-annotation-refactor-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-3-kubernetes-auth-and-secret-engine-types-annotation-refactor.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-kubernetes-auth-secret-engine-types-annotation-refactor-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-3a-unstructured-fixture-creation-for-crd-defaulting.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-unstructured-fixture-creation-for-crd-defaulting-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-4-azure-and-gcp-auth-secret-engine-types-annotation-refactor.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-azure-gcp-auth-secret-engine-types-annotation-refactor-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-5-pki-secret-engine-types-annotation-refactor.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-pki-secret-engine-types-annotation-refactor-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-6-identity-and-remaining-types-annotation-refactor.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-identity-remaining-types-annotation-refactor-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-7-validation-marker-sweep-enum-pattern-minlength-maxlength.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-crd-field-annotation-refactor/tickets/story-validation-marker-sweep-enum-pattern-minlength-maxlength-plan.md`
+- `_bmad-output/implementation-artifacts/7-5-drift-detection-integration-tests.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-hardening-webhooks-error-paths-credential-resolution/tickets/story-drift-detection-integration-tests-plan.md`
+- `_bmad-output/implementation-artifacts/8-1-upgrade-go-from-1-22-to-1-26.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-go-kubernetes-stack-upgrade/tickets/story-upgrade-go-from-1-22-to-1-26-plan.md`
+- `_bmad-output/implementation-artifacts/8-2-upgrade-controller-runtime-and-k8s-libs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-go-kubernetes-stack-upgrade/tickets/story-upgrade-controller-runtime-v0-17-v0-24-and-k8s-libs-v0-29-v0-36-plan.md`
+- `_bmad-output/implementation-artifacts/8-3-upgrade-makefile-k8s-coupled-tool-versions.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-go-kubernetes-stack-upgrade/tickets/story-upgrade-makefile-k8s-coupled-tool-versions-plan.md`
+- `_bmad-output/implementation-artifacts/8-4-adapt-ci-pipeline-and-dockerfiles-for-new-versions.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-go-kubernetes-stack-upgrade/tickets/story-adapt-ci-pipeline-and-dockerfiles-for-new-versions-plan.md`
+- `_bmad-output/implementation-artifacts/9-0-fix-rabbitmq-vhost-vhosttopic-serialization-bug.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-vault-api-peripheral-dependency-upgrades/tickets/story-fix-rabbitmq-vhost-vhosttopic-multi-entry-serialization-bug-plan.md`
+- `_bmad-output/implementation-artifacts/9-1-upgrade-vault-api-from-v1-14-to-v1-23.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-vault-api-peripheral-dependency-upgrades/tickets/story-upgrade-hashicorp-vault-api-from-v1-14-to-v1-23-plan.md`
+- `_bmad-output/implementation-artifacts/9-2-upgrade-test-dependencies-ginkgo-gomega.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-vault-api-peripheral-dependency-upgrades/tickets/story-upgrade-test-dependencies-ginkgo-gomega-plan.md`
+- `_bmad-output/implementation-artifacts/9-3-upgrade-peripheral-and-security-dependencies.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-vault-api-peripheral-dependency-upgrades/tickets/story-upgrade-peripheral-and-security-dependencies-plan.md`
+- `_bmad-output/implementation-artifacts/9-4-evaluate-and-plan-pkg-errors-migration.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-vault-api-peripheral-dependency-upgrades/tickets/story-evaluate-and-plan-pkg-errors-migration-plan.md`
+- `_bmad-output/implementation-artifacts/9-5-upgrade-vault-version-in-integration-test-infrastructure.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-vault-api-peripheral-dependency-upgrades/tickets/story-upgrade-vault-version-in-integration-test-infrastructure-to-2-0-3-plan.md`
+- `_bmad-output/implementation-artifacts/R1-1-correctness-fixes-context-keys-pki-bug-webhook-loggers-tostring.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-correctness-fixes-context-keys-pki-bug-webhook-loggers-unsafe-tostring-plan.md`
+- `_bmad-output/implementation-artifacts/R1-2a-fix-unchecked-error-returns-errcheck.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-fix-unchecked-error-returns-errcheck-violations-plan.md`
+- `_bmad-output/implementation-artifacts/R1-2b-remove-deprecated-rand-seed.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-remove-deprecated-rand-seed-sa1019-plan.md`
+- `_bmad-output/implementation-artifacts/R1-2c-lint-green-gate-verify-full-compliance.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-lint-green-gate-verify-full-lint-compliance-plan.md`
+- `_bmad-output/implementation-artifacts/R1-3-dependency-modernization-drop-deprecated-replace-handrolled.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-dependency-modernization-drop-deprecated-packages-replace-hand-rolled-stdlib-equivalents-plan.md`
+- `_bmad-output/implementation-artifacts/R1-4-test-decoder-generics-rewrite.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-test-decoder-generics-rewrite-plan.md`
+- `_bmad-output/implementation-artifacts/R1-5-reconciler-struct-deduplication.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-reconciler-struct-deduplication-plan.md`
+- `_bmad-output/implementation-artifacts/R1-6-interface-to-any-sweep.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-interface-to-any-sweep-plan.md`
+- `_bmad-output/implementation-artifacts/R1-7-bundle-example-annotations-for-entity-and-entityalias.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-bundle-example-annotations-for-entity-and-entityalias-plan.md`
+- `_bmad-output/implementation-artifacts/R1-8-populate-owned-crd-descriptions-for-community-operators-bundle.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-populate-owned-crd-descriptions-for-community-operators-bundle-plan.md`
+- `_bmad-output/implementation-artifacts/R1-9-declare-csv-min-kube-version.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-code-modernization-technical-debt-reduction/tickets/story-declare-csv-minkubeversion-plan.md`
+- `_bmad-output/implementation-artifacts/d1-0a-fix-lasttransitiontime-misuse-requeueafter-drift-detection.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-documentation-standards-missing-certauth-engine-docs/tickets/story-fix-lasttransitiontime-misuse-migrate-drift-detection-to-requeueafter-plan.md`
+- `_bmad-output/implementation-artifacts/d1-0b-update-drift-detection-tests-for-requeueafter.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-documentation-standards-missing-certauth-engine-docs/tickets/story-update-drift-detection-tests-for-requeueafter-plan.md`
+- `_bmad-output/implementation-artifacts/d1-0c-populate-remaining-owned-crd-descriptions.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-documentation-standards-missing-certauth-engine-docs/tickets/story-populate-remaining-owned-crd-descriptions-plan.md`
+- `_bmad-output/implementation-artifacts/d1-1-create-documentation-template-and-pattern-guide.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-documentation-standards-missing-certauth-engine-docs/tickets/story-create-documentation-template-and-pattern-guide-plan.md`
+- `_bmad-output/implementation-artifacts/d1-2-document-certauthengineconfig-and-certauthenginerole.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-documentation-standards-missing-certauth-engine-docs/tickets/story-document-certauthengineconfig-and-certauthenginerole-plan.md`
+- `_bmad-output/implementation-artifacts/d1-3-fix-broken-links-and-field-naming-inconsistencies.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-documentation-standards-missing-certauth-engine-docs/tickets/story-fix-broken-links-and-field-naming-inconsistencies-plan.md`
+- `_bmad-output/implementation-artifacts/d2-1-create-auth-engines-directory-structure-and-index-page.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-documentation-per-engine-split-standardization/tickets/story-create-auth-engines-directory-structure-and-index-page-plan.md`
+- `_bmad-output/implementation-artifacts/d2-2-standardize-kubernetes-auth-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-documentation-per-engine-split-standardization/tickets/story-standardize-kubernetes-auth-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d2-3-standardize-ldap-auth-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-documentation-per-engine-split-standardization/tickets/story-standardize-ldap-auth-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d2-4-standardize-jwt-oidc-auth-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-documentation-per-engine-split-standardization/tickets/story-standardize-jwt-oidc-auth-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d2-5-standardize-gcp-and-azure-auth-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-auth-engine-documentation-per-engine-split-standardization/tickets/story-standardize-gcp-and-azure-auth-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d3-1-create-secret-engines-directory-structure-and-index-page.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-documentation-per-engine-split-standardization/tickets/story-create-secret-engines-directory-structure-and-index-page-plan.md`
+- `_bmad-output/implementation-artifacts/d3-2-standardize-database-secret-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-documentation-per-engine-split-standardization/tickets/story-standardize-database-secret-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d3-3-standardize-pki-and-rabbitmq-secret-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-documentation-per-engine-split-standardization/tickets/story-standardize-pki-and-rabbitmq-secret-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d3-4-standardize-github-quay-kubernetes-and-azure-secret-engine-docs.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-secret-engine-documentation-per-engine-split-standardization/tickets/story-standardize-github-quay-kubernetes-and-azure-secret-engine-docs-plan.md`
+- `_bmad-output/implementation-artifacts/d4-1-create-example-yaml-files-for-each-auth-engine.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-examples-directory-expansion/tickets/story-create-example-yaml-files-for-each-auth-engine-plan.md`
+- `_bmad-output/implementation-artifacts/d4-2-create-example-yaml-files-for-each-secret-engine.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-examples-directory-expansion/tickets/story-create-example-yaml-files-for-each-secret-engine-plan.md`
+- `_bmad-output/implementation-artifacts/d4-3-create-additional-end-to-end-examples.md` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-examples-directory-expansion/tickets/story-create-additional-end-to-end-examples-plan.md`
+- `_bmad-output/implementation-artifacts/deferred-work.md` -> `_bmad-output/initiative-vault-config-operator/deferred-work.md`
+- `_bmad-output/implementation-artifacts/epic-1-retro-2026-04-15.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-1-retro-2026-04-15.md`
+- `_bmad-output/implementation-artifacts/epic-10-retro-2026-08-04.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-10-retro-2026-08-04.md`
+- `_bmad-output/implementation-artifacts/epic-11-retro-2026-08-08.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-11-retro-2026-08-08.md`
+- `_bmad-output/implementation-artifacts/epic-12-retro-2026-08-10.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-12-retro-2026-08-10.md`
+- `_bmad-output/implementation-artifacts/epic-13-retro-2026-08-14.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-13-retro-2026-08-14.md`
+- `_bmad-output/implementation-artifacts/epic-14-retro-2026-08-15.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-14-retro-2026-08-15.md`
+- `_bmad-output/implementation-artifacts/epic-15-retro-2026-08-18.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-15-retro-2026-08-18.md`
+- `_bmad-output/implementation-artifacts/epic-16-retro-2026-08-19.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-16-retro-2026-08-19.md`
+- `_bmad-output/implementation-artifacts/epic-18-retro-2026-11-03.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-18-retro-2026-11-03.md`
+- `_bmad-output/implementation-artifacts/epic-2-retro-2026-04-17.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-2-retro-2026-04-17.md`
+- `_bmad-output/implementation-artifacts/epic-3-retro-2026-04-20.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-3-retro-2026-04-20.md`
+- `_bmad-output/implementation-artifacts/epic-4-retro-2026-04-23.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-4-retro-2026-04-23.md`
+- `_bmad-output/implementation-artifacts/epic-5-retro-2026-04-29.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-5-retro-2026-04-29.md`
+- `_bmad-output/implementation-artifacts/epic-6-retro-2026-05-02.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-6-retro-2026-05-02.md`
+- `_bmad-output/implementation-artifacts/epic-7-5-retro-2026-05-12.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-7-5-retro-2026-05-12.md`
+- `_bmad-output/implementation-artifacts/epic-7-retro-2026-05-08.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-7-retro-2026-05-08.md`
+- `_bmad-output/implementation-artifacts/epic-8-retro-2026-07-20.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-8-retro-2026-07-20.md`
+- `_bmad-output/implementation-artifacts/epic-9-retro-2026-08-01.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-9-retro-2026-08-01.md`
+- `_bmad-output/implementation-artifacts/epic-R1-retro-2026-06-21.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-R1-retro-2026-06-21.md`
+- `_bmad-output/implementation-artifacts/epic-d1-retro-2026-06-28.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-d1-retro-2026-06-28.md`
+- `_bmad-output/implementation-artifacts/epic-d2-retro-2026-07-02.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-d2-retro-2026-07-02.md`
+- `_bmad-output/implementation-artifacts/epic-d3-retro-2026-07-05.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-d3-retro-2026-07-05.md`
+- `_bmad-output/implementation-artifacts/epic-d4-retro-2026-07-08.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epic-d4-retro-2026-07-08.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` -> `_bmad-output/initiative-vault-config-operator/archive-v6/sprint-status.yaml`
+- `_bmad-output/planning-artifacts/epics.md` -> `_bmad-output/initiative-vault-config-operator/archive-v6/epics.md`
+- `_bmad-output/planning-artifacts/phase1-test-coverage-analysis.md` -> `_bmad-output/initiative-vault-config-operator/phase1-test-coverage-analysis/phase1-test-coverage-analysis.md`
+- `_bmad-output/planning-artifacts/phase2-expansion-analysis.md` -> `_bmad-output/initiative-vault-config-operator/phase2-expansion-analysis/phase2-expansion-analysis.md`
+- `_bmad-output/walkthrough-17-0` -> `_bmad-output/initiative-vault-config-operator/tickets/epic-system-backend-configuration-crds/walkthrough-17-0`
+
+## Checklist
+
+- Every v6 source file is under the initiative, `backlog/`, `archive/`, or listed as left in place: pass
+- Document folders kept their names and hold a matching main file; `initiative-vault-config-operator/`, `backlog/`, and `archive/` exist: pass
+- Dated document versions: only one copy of each phase analysis was present: pass
+- `tickets.py status initiative-vault-config-operator` exits 0 with 122 done stories, matching the 122 v6 story records: pass
+- Every story is one entry and one plan; no epic story files were written: pass
+- Acceptance criteria remain in the migrated story plans, which are the original v6 build records: pass
+- Epic statuses: tracked `done` kept; Epic 17 set to `done` because every story is done: pass
+- Plans have a build type and mapped `done` status; missing `baseline_revision` values are disclosed: pass
+- Epic `covers` ids exist on the initiative; entry covers use the epic requirement ids: pass
+- No 6.13 pre-release spec folders were present: pass
+- Live paths rewritten; remaining old-path mentions are the migration record: pass
+- No code, test, script, or CI readers of the old folders were found. Project BMB skill samples still mention the v6 folders as historical examples: pass
+- `active_initiative = "initiative-vault-config-operator"` and `core.output_folder` still resolves to `_bmad-output`: pass
+- TEA `test_artifacts` was outside the renamed planning folder: pass
+- Store stays in this repository: pass
+- Backup `.v6-v7-migration-backup-20261227-1141/` holds the pre-migration `_bmad/` and output tree: pass
+- Questions, answers, backup path, and checklist are recorded here: pass
+
+Missing baselines: every migrated plan. No trustworthy `baseline_revision` was present in the v6 records.
+
+No commits were made. The backup is yours to delete once you are satisfied, or now if version control already holds the old state.

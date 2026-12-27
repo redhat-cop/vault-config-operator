@@ -1,0 +1,74 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Webhook validation tests for immutable `spec.path` rule"
+description = "unit tests verifying that `ValidateUpdate` rejects changes to `spec.path` on all types that have this rule"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-1-webhook-validation-tests-for-immutable-spec-path-rule"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Unit tests for `PrepareInternalValues` credential resolution"
+description = "unit tests for the 15 types with non-trivial `PrepareInternalValues`"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-2-unit-tests-for-prepareinternalvalues-credential-resolution"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Error path integration tests"
+description = "integration tests that verify graceful error handling when Vault authentication fails or write paths are invalid"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-3-error-path-integration-tests"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Audit Vault API responses and harden `IsEquivalentToDesiredState` extra-field handling"
+description = "to audit every Vault API read response for all 46 CRD types and ensure `IsEquivalentToDesiredState` correctly ignores extra fields Vault returns"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-4-audit-vault-api-responses-and-harden-isequivalenttodesiredstate-extra-field-handling"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Drift detection integration tests"
+description = "integration tests verifying that when `ENABLE_DRIFT_DETECTION=true`"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-drift-detection-integration-tests"
+
+[[entry]]
+id = 0
+type = "story"
+title = "Refactor RandomSecret Test Shared Fixtures"
+description = "the duplicated KV v2 bootstrap/teardown code in RandomSecret and VaultSecret integration tests extracted into shared helper functions"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-0-refactor-randomsecret-test-shared-fixtures"
+

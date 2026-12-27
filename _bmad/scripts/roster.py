@@ -29,11 +29,57 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from config_utils import ConfigError, load_central_config, load_customization  # noqa: E402
-from knowledge import ROSTER_NAME, Module, install_command, read_document, scan  # noqa: E402
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
 
-MEMBER_FIELDS = ("name", "icon", "title", "persona", "capabilities", "model")
+from bmod_utils import ROSTER_NAME, Module, install_command, read_document, scan  # noqa: E402
+from config_utils import ConfigError, find_project_root, load_central_config, load_customization  # noqa: E402
+
+MEMBER_FIELDS = ("name", "icon", "title", "intro", "persona", "capabilities", "model")
 AGENT_FIELDS = ("name", "icon", "title")
+
+
+def _brief_intro(entry: dict[str, object]) -> str:
+    for key in ("intro", "capabilities"):
+        val = entry.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    persona = entry.get("persona")
+    if isinstance(persona, str) and persona.strip():
+        first = persona.strip().split(". ", 1)[0].rstrip(".")
+        return f"{first}."
+    return ""
+
+
+def brief_report(report: dict[str, object]) -> dict[str, object]:
+    """Compact roster summary for quick tours and overviews without full persona/scene text."""
+    agents_map = report.get("agents", {})
+    agents: list[dict[str, object]] = []
+    if isinstance(agents_map, dict):
+        for code, entry in agents_map.items():
+            if not isinstance(entry, dict):
+                continue
+            item: dict[str, object] = {
+                "code": code,
+                "name": entry.get("name", code),
+                "icon": entry.get("icon", ""),
+                "title": entry.get("title", ""),
+                "module": entry.get("module", ""),
+            }
+            if isinstance(entry.get("skill"), str):
+                item["skill"] = entry["skill"]
+            intro = _brief_intro(entry)
+            if intro:
+                item["intro"] = intro
+            agents.append(item)
+    groups_raw = report.get("groups", [])
+    groups = [
+        {"id": g.get("id", ""), "name": g.get("name", ""), "module": g.get("module", "")}
+        for g in groups_raw
+        if isinstance(g, dict)
+    ]
+    return {"agents": agents, "groups": groups, "problems": report.get("problems", [])}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -41,14 +87,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skill", type=Path, help="an installed skill; the skills beside it are scanned")
     parser.add_argument("--root", type=Path, action="append", default=[], help="a further skills root to scan")
     parser.add_argument("--project-root", type=Path, help="project root holding _bmad/, for customization")
+    parser.add_argument("--brief", action="store_true", help="emit a compact summary of live agents and groups")
     args = parser.parse_args(argv)
-    roots = ([args.skill.resolve().parent] if args.skill else []) + args.root
-    if not roots:
-        parser.error("give --skill or --root")
-    report = collect(roots, args.project_root.resolve() if args.project_root else None)
+    try:
+        roots = ([args.skill.resolve().parent] if args.skill else []) + args.root
+        if not roots:
+            parser.error("give --skill or --root")
+        project_root = args.project_root.resolve() if args.project_root else find_project_root()
+    except OSError as error:
+        sys.stderr.write(f"error: {error}\n")
+        return 1
+    report = collect(roots, project_root)
+    if args.brief:
+        report = brief_report(report)
     reconfigure = getattr(sys.stdout, "reconfigure", None)
     if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+        reconfigure(encoding="utf-8", errors=getattr(sys.stdout, "errors", None) or "strict")
     sys.stdout.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     return 0
 
@@ -101,7 +155,7 @@ def record_file(
     folder = module.folder
     path = folder / ROSTER_NAME
     try:
-        data = tomllib.loads(read_document(path, folder).decode("utf-8"))
+        data = tomllib.loads(read_document(path, folder).decode("utf-8-sig"))
     except (OSError, ValueError, UnicodeError, tomllib.TOMLDecodeError) as error:
         problems.append({"kind": "roster", "skill": folder.name, "problem": f"{path}: {error}"})
         return
@@ -156,7 +210,12 @@ def agent_identity(skill_dir: Path, project_root: Path | None) -> dict[str, str]
         return {}
     if not isinstance(agent, dict):
         return {}
-    return {field: agent[field] for field in AGENT_FIELDS if isinstance(agent.get(field), str) and agent[field]}
+    # An explicit empty icon disables the roster default.
+    return {
+        field: agent[field]
+        for field in AGENT_FIELDS
+        if isinstance(agent.get(field), str) and (field == "icon" or agent[field])
+    }
 
 
 def add_group(
@@ -192,7 +251,14 @@ def apply_central_agents(
     roster agent the roster and the skill's customization decide name, title,
     icon and module, so a recorded default never undoes a customized name.
     """
-    if project_root is None or not (project_root / "_bmad").is_dir():
+    if project_root is None:
+        return
+    try:
+        has_bmad = (project_root / "_bmad").is_dir()
+    except OSError as error:
+        problems.append({"kind": "config", "problem": str(error)})
+        return
+    if not has_bmad:
         return
     try:
         configured = load_central_config(project_root).get("agents", {})
@@ -220,6 +286,6 @@ def apply_central_agents(
 if __name__ == "__main__":
     if sys.platform == "win32":
         # Piped output on Windows defaults to a legacy code page, not UTF-8.
-        sys.stdout.reconfigure(encoding="utf-8")
-        sys.stderr.reconfigure(encoding="utf-8")
+        sys.stdout.reconfigure(encoding="utf-8", errors=getattr(sys.stdout, "errors", None) or "strict")
+        sys.stderr.reconfigure(encoding="utf-8", errors=getattr(sys.stderr, "errors", None) or "strict")
     sys.exit(main())
