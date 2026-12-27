@@ -1,0 +1,8 @@
+# Team overrides for Amelia (bmad-agent-dev).
+# Committed to the repo — applies to every developer on the project.
+# Survives BMad framework upgrades (never touched by the installer).
+
+[workflow]
+
+# Leave a completed build uncommitted so the user can run manual validations.
+commit = "none"
