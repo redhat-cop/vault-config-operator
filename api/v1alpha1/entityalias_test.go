@@ -1,11 +1,13 @@
 package v1alpha1
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 
 	vaultutils "github.com/redhat-cop/vault-config-operator/api/v1alpha1/utils"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 func TestEntityAliasGetPath(t *testing.T) {
@@ -347,5 +349,213 @@ func TestEntityAlias_PrepareInternalValues_EntityNotFound(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "entity not found") {
 		t.Fatalf("err: %v", err)
+	}
+}
+
+func TestEntityAlias_PrepareInternalValues_ReusesExistingAlias(t *testing.T) {
+	ea := &EntityAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "alias-res", Namespace: "default"},
+		Spec: EntityAliasSpec{
+			EntityAliasConfig: EntityAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				EntityName:          "my-entity",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/entity/name/my-entity", map[string]any{
+		"id": "entity-uuid-567",
+		"aliases": []any{
+			map[string]any{"id": "existing-alias-id", "name": "alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "entity-uuid-567"},
+		},
+	})
+	handler.setGet("identity/entity-alias", map[string]any{"id": "new-alias-id"})
+	counting := &countingVaultHandler{inner: handler}
+	vc, ts := newFakeVaultClient(t, counting)
+	defer ts.Close()
+	kube := newFakeKubeClient(ea)
+	ctx := pivContext(kube, vc)
+
+	if err := ea.PrepareInternalValues(ctx, ea); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if ea.Status.ID != "existing-alias-id" {
+		t.Errorf("Status.ID: got %q want %q", ea.Status.ID, "existing-alias-id")
+	}
+	if counting.writes != 0 {
+		t.Errorf("expected no Vault create, got %d writes", counting.writes)
+	}
+	stored := &EntityAlias{}
+	if err := kube.Get(ctx, client.ObjectKeyFromObject(ea), stored); err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if stored.Status.ID != "existing-alias-id" {
+		t.Errorf("persisted Status.ID: got %q", stored.Status.ID)
+	}
+}
+
+func TestEntityAlias_PrepareInternalValues_CreatesAliasWhenNoneMatches(t *testing.T) {
+	ea := &EntityAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "alias-res", Namespace: "default"},
+		Spec: EntityAliasSpec{
+			EntityAliasConfig: EntityAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				EntityName:          "my-entity",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/entity/name/my-entity", map[string]any{
+		"id": "entity-uuid-567",
+		"aliases": []any{
+			map[string]any{"id": "other-mount-alias-id", "name": "alias-res", "mount_accessor": "auth_other_mount", "canonical_id": "entity-uuid-567"},
+			map[string]any{"id": "other-name-alias-id", "name": "other-name", "mount_accessor": "auth_k8s_1234", "canonical_id": "entity-uuid-567"},
+			map[string]any{"id": "other-canonical-alias-id", "name": "alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "other-entity"},
+		},
+	})
+	handler.setGet("identity/entity-alias", map[string]any{"id": "new-alias-id"})
+	counting := &countingVaultHandler{inner: handler}
+	vc, ts := newFakeVaultClient(t, counting)
+	defer ts.Close()
+	ctx := pivContext(newFakeKubeClient(ea), vc)
+
+	if err := ea.PrepareInternalValues(ctx, ea); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if ea.Status.ID != "new-alias-id" {
+		t.Errorf("Status.ID: got %q want %q", ea.Status.ID, "new-alias-id")
+	}
+	if counting.writes != 1 {
+		t.Errorf("expected one Vault create, got %d writes", counting.writes)
+	}
+	if ea.Spec.retrievedName != "alias-res" || ea.Spec.retrievedMountAccessor != "auth_k8s_1234" || ea.Spec.retrievedCanonicalID != "entity-uuid-567" {
+		t.Errorf("retrieved fields were not restored after status update: %+v", ea.Spec)
+	}
+}
+
+func TestEntityAlias_PrepareInternalValues_EmptyCreateResponse(t *testing.T) {
+	ea := &EntityAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "alias-res", Namespace: "default"},
+		Spec: EntityAliasSpec{
+			EntityAliasConfig: EntityAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				EntityName:          "my-entity",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/entity/name/my-entity", map[string]any{
+		"id": "entity-uuid-567",
+	})
+	vc, ts := newFakeVaultClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/identity/entity-alias" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	defer ts.Close()
+	ctx := pivContext(newFakeKubeClient(ea), vc)
+
+	err := ea.PrepareInternalValues(ctx, ea)
+	if err == nil || !strings.Contains(err.Error(), "returned no id") {
+		t.Fatalf("err: %v", err)
+	}
+}
+
+func TestEntityAlias_PrepareInternalValues_EmptyCreateResponseReusesExistingAlias(t *testing.T) {
+	ea := &EntityAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "alias-res", Namespace: "default"},
+		Spec: EntityAliasSpec{
+			EntityAliasConfig: EntityAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				EntityName:          "my-entity",
+			},
+		},
+	}
+	reads := 0
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	vc, ts := newFakeVaultClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/identity/entity/name/my-entity":
+			reads++
+			data := map[string]any{"id": "entity-uuid-567"}
+			if reads > 1 {
+				data["aliases"] = []any{
+					map[string]any{"id": "existing-alias-id", "name": "alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "entity-uuid-567"},
+				}
+			}
+			handler.setGet("identity/entity/name/my-entity", data)
+		case r.URL.Path == "/v1/identity/entity-alias":
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	defer ts.Close()
+	ctx := pivContext(newFakeKubeClient(ea), vc)
+
+	if err := ea.PrepareInternalValues(ctx, ea); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if ea.Status.ID != "existing-alias-id" {
+		t.Errorf("Status.ID: got %q want %q", ea.Status.ID, "existing-alias-id")
+	}
+}
+
+func TestEntityAlias_PrepareInternalValues_RetriesStatusConflict(t *testing.T) {
+	ea := &EntityAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "alias-res", Namespace: "default"},
+		Spec: EntityAliasSpec{
+			EntityAliasConfig: EntityAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				EntityName:          "my-entity",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/entity/name/my-entity", map[string]any{
+		"id": "entity-uuid-567",
+		"aliases": []any{
+			map[string]any{"id": "existing-alias-id", "name": "alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "entity-uuid-567"},
+		},
+	})
+	vc, ts := newFakeVaultClient(t, handler)
+	defer ts.Close()
+	kube := &conflictOnceKubeClient{Client: newFakeKubeClient(ea), conflictsLeft: 1}
+	ctx := pivContext(kube, vc)
+
+	if err := ea.PrepareInternalValues(ctx, ea); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if kube.conflictsLeft != 0 {
+		t.Fatal("expected status update conflict to be retried")
+	}
+	stored := &EntityAlias{}
+	if err := kube.Get(ctx, client.ObjectKeyFromObject(ea), stored); err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if stored.Status.ID != "existing-alias-id" {
+		t.Errorf("persisted Status.ID: got %q", stored.Status.ID)
 	}
 }

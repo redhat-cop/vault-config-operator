@@ -160,7 +160,7 @@ func (d *EntityAlias) PrepareInternalValues(context context.Context, object clie
 		log.Error(err, "authEngineMount not found at path", "path", d.Spec.AuthEngineMountPath)
 		return err
 	}
-	d.Spec.retrievedMountAccessor = secret.Data["accessor"].(string)
+	mountAccessor := secret.Data["accessor"].(string)
 
 	secret, found, err = vaultutils.ReadSecret(context, vaultutils.CleansePath("/identity/entity/name/"+d.Spec.EntityName))
 	if err != nil {
@@ -172,37 +172,78 @@ func (d *EntityAlias) PrepareInternalValues(context context.Context, object clie
 		log.Error(err, "entity not found", "name", d.Spec.EntityName)
 		return err
 	}
-	d.Spec.retrievedCanonicalID = secret.Data["id"].(string)
-	d.Spec.retrievedName = vaultutils.ResourceName(d.Spec.Name, d.Name)
+	canonicalID := secret.Data["id"].(string)
+	name := vaultutils.ResourceName(d.Spec.Name, d.Name)
 
 	if d.Status.ID == "" {
-		//we have to create the entity alias as unfortunately this api is asymmetric
-		payload := map[string]any{
-			"name":           map[bool]string{true: d.Spec.Name, false: d.Name}[d.Spec.Name != ""],
-			"mount_accessor": d.Spec.retrievedMountAccessor,
-			"canonical_id":   d.Spec.retrievedCanonicalID,
-		}
-		if len(d.Spec.CustomMetadata) > 0 {
-			payload["custom_metadata"] = d.Spec.CustomMetadata
-		}
-		log.V(1).Info("create entity alias", "payload", payload)
-		vaultClient := vaultutils.VaultClientFromContext(context)
-		result, err := vaultClient.Logical().Write("/identity/entity-alias", payload)
+		id, err := d.resolveEntityAliasID(context, secret.Data["aliases"], name, mountAccessor, canonicalID)
 		if err != nil {
-			log.Error(err, "unable to create entity alias", "entity alias", d.Spec)
 			return err
 		}
-		d.Status.ID = result.Data["id"].(string)
-		kubeClient := vaultutils.KubeClientFromContext(context)
-		err = kubeClient.Status().Update(context, d, &client.SubResourceUpdateOptions{})
-		if err != nil {
-			log.Error(err, "unable to update entity alias status, your kube and vault systems may now be inconsistent", "instance", d)
+		if err := persistAliasStatusID(context, d, id, func(aliasID string) {
+			d.Status.ID = aliasID
+		}, func(fresh client.Object) {
+			d.Status.Conditions = fresh.(*EntityAlias).Status.Conditions
+		}); err != nil {
 			return err
 		}
 	}
 
+	// Status().Update() overwrites the local object, clearing non-persisted fields
+	d.Spec.retrievedMountAccessor = mountAccessor
+	d.Spec.retrievedCanonicalID = canonicalID
 	d.Spec.retrievedAliasID = d.Status.ID
+	d.Spec.retrievedName = name
 	return nil
+}
+
+func (d *EntityAlias) resolveEntityAliasID(context context.Context, aliases any, name, mountAccessor, canonicalID string) (string, error) {
+	log := log.FromContext(context)
+	if id, ok := existingAliasID(aliases, name, mountAccessor, canonicalID); ok {
+		log.V(1).Info("reuse existing entity alias", "id", id)
+		return id, nil
+	}
+
+	// Vault identity alias APIs are asymmetric: create happens here, later
+	// updates go through identity/entity-alias/id/<id>.
+	payload := map[string]any{
+		"name":           name,
+		"mount_accessor": mountAccessor,
+		"canonical_id":   canonicalID,
+	}
+	if len(d.Spec.CustomMetadata) > 0 {
+		payload["custom_metadata"] = d.Spec.CustomMetadata
+	}
+	log.V(1).Info("create entity alias", "payload", payload)
+	vaultClient := vaultutils.VaultClientFromContext(context)
+	result, err := vaultClient.Logical().Write("/identity/entity-alias", payload)
+	if err != nil {
+		if id, ok := d.lookupExistingEntityAliasID(context, name, mountAccessor, canonicalID); ok {
+			log.V(1).Info("reuse existing entity alias after create error", "id", id)
+			return id, nil
+		}
+		log.Error(err, "unable to create entity alias", "entity alias", d.Spec)
+		return "", err
+	}
+	id, err := aliasIDFromCreateResult(result, "entity alias", name)
+	if err != nil {
+		// Vault returns 204 with an empty body when the same alias already exists.
+		if recovered, ok := d.lookupExistingEntityAliasID(context, name, mountAccessor, canonicalID); ok {
+			log.V(1).Info("reuse existing entity alias after empty create response", "id", recovered)
+			return recovered, nil
+		}
+		log.Error(err, "unable to create entity alias", "entity alias", d.Spec)
+		return "", err
+	}
+	return id, nil
+}
+
+func (d *EntityAlias) lookupExistingEntityAliasID(context context.Context, name, mountAccessor, canonicalID string) (string, bool) {
+	secret, found, err := vaultutils.ReadSecret(context, vaultutils.CleansePath("/identity/entity/name/"+d.Spec.EntityName))
+	if err != nil || !found {
+		return "", false
+	}
+	return existingAliasID(secret.Data["aliases"], name, mountAccessor, canonicalID)
 }
 
 func (d *EntityAlias) GetKubeAuthConfiguration() *vaultutils.KubeAuthConfiguration {

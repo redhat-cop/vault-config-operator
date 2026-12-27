@@ -163,26 +163,18 @@ func (d *GroupAlias) PrepareInternalValues(context context.Context, object clien
 		return err
 	}
 	canonicalID := secret.Data["id"].(string)
+	name := vaultutils.ResourceName(d.Spec.Name, d.Name)
 
 	if d.Status.ID == "" {
-		//we have to create the group alias as unfortunately this api is asymmetric
-		payload := map[string]any{
-			"name":           map[bool]string{true: d.Spec.Name, false: d.Name}[d.Spec.Name != ""],
-			"mount_accessor": mountAccessor,
-			"canonical_id":   canonicalID,
-		}
-		log.V(1).Info("create group alias", "payload", payload)
-		vaultClient := vaultutils.VaultClientFromContext(context)
-		result, err := vaultClient.Logical().Write("/identity/group-alias", payload)
+		id, err := d.resolveGroupAliasID(context, secret.Data["alias"], name, mountAccessor, canonicalID)
 		if err != nil {
-			log.Error(err, "unable to create group alias", "group alias", d.Spec)
 			return err
 		}
-		d.Status.ID = result.Data["id"].(string)
-		kubeClient := vaultutils.KubeClientFromContext(context)
-		err = kubeClient.Status().Update(context, d, &client.SubResourceUpdateOptions{})
-		if err != nil {
-			log.Error(err, "unable to update group alias status, your kube and vault systems may now be inconsistent", "instance", d)
+		if err := persistAliasStatusID(context, d, id, func(aliasID string) {
+			d.Status.ID = aliasID
+		}, func(fresh client.Object) {
+			d.Status.Conditions = fresh.(*GroupAlias).Status.Conditions
+		}); err != nil {
 			return err
 		}
 	}
@@ -192,8 +184,53 @@ func (d *GroupAlias) PrepareInternalValues(context context.Context, object clien
 	d.Spec.retrievedMountAccessor = mountAccessor
 	d.Spec.retrievedCanonicalID = canonicalID
 	d.Spec.retrievedAliasID = d.Status.ID
-	d.Spec.retrievedName = vaultutils.ResourceName(d.Spec.Name, d.Name)
+	d.Spec.retrievedName = name
 	return nil
+}
+
+func (d *GroupAlias) resolveGroupAliasID(context context.Context, alias any, name, mountAccessor, canonicalID string) (string, error) {
+	log := log.FromContext(context)
+	if id, ok := existingAliasID(alias, name, mountAccessor, canonicalID); ok {
+		log.V(1).Info("reuse existing group alias", "id", id)
+		return id, nil
+	}
+
+	// Vault identity alias APIs are asymmetric: create happens here, later
+	// updates go through identity/group-alias/id/<id>.
+	payload := map[string]any{
+		"name":           name,
+		"mount_accessor": mountAccessor,
+		"canonical_id":   canonicalID,
+	}
+	log.V(1).Info("create group alias", "payload", payload)
+	vaultClient := vaultutils.VaultClientFromContext(context)
+	result, err := vaultClient.Logical().Write("/identity/group-alias", payload)
+	if err != nil {
+		if id, ok := d.lookupExistingGroupAliasID(context, name, mountAccessor, canonicalID); ok {
+			log.V(1).Info("reuse existing group alias after create error", "id", id)
+			return id, nil
+		}
+		log.Error(err, "unable to create group alias", "group alias", d.Spec)
+		return "", err
+	}
+	id, err := aliasIDFromCreateResult(result, "group alias", name)
+	if err != nil {
+		if recovered, ok := d.lookupExistingGroupAliasID(context, name, mountAccessor, canonicalID); ok {
+			log.V(1).Info("reuse existing group alias after empty create response", "id", recovered)
+			return recovered, nil
+		}
+		log.Error(err, "unable to create group alias", "group alias", d.Spec)
+		return "", err
+	}
+	return id, nil
+}
+
+func (d *GroupAlias) lookupExistingGroupAliasID(context context.Context, name, mountAccessor, canonicalID string) (string, bool) {
+	secret, found, err := vaultutils.ReadSecret(context, vaultutils.CleansePath("/identity/group/name/"+d.Spec.GroupName))
+	if err != nil || !found {
+		return "", false
+	}
+	return existingAliasID(secret.Data["alias"], name, mountAccessor, canonicalID)
 }
 
 func (d *GroupAlias) GetKubeAuthConfiguration() *vaultutils.KubeAuthConfiguration {
