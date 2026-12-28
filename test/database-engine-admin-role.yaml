@@ -11,6 +11,5 @@ spec:
   policies:
     - database-engine-admin
   targetNamespaces:
-    targetNamespaceSelector:
-      matchLabels:
-        database-engine-admin: "true"
+    targetNamespaces:
+      - test-vault-config-operator

@@ -17,14 +17,11 @@ limitations under the License.
 package v1alpha1
 
 import (
-	"context"
+	"encoding/json"
 	"errors"
 
 	vaultutils "github.com/redhat-cop/vault-config-operator/api/v1alpha1/utils"
-	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"sigs.k8s.io/controller-runtime/pkg/client"
-	"sigs.k8s.io/controller-runtime/pkg/log"
 )
 
 // EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
@@ -49,7 +46,7 @@ type KubernetesAuthEngineRoleSpec struct {
 
 	VRole `json:",inline"`
 
-	// TargetNamespaces specifies how to retrieve the namespaces bound to this Vault role.
+	// TargetNamespaces specifies how to bind Kubernetes namespaces to this Vault role.
 	// +kubebuilder:validation:Optional
 	TargetNamespaces vaultutils.TargetNamespaceConfig `json:"targetNamespaces,omitempty" vault:"-"`
 
@@ -74,50 +71,20 @@ func (d *KubernetesAuthEngineRole) GetPath() string {
 	return vaultutils.CleansePath("auth/" + string(d.Spec.Path) + "/role/" + vaultutils.ResourceName(d.Spec.Name, d.Name))
 }
 func (d *KubernetesAuthEngineRole) GetPayload() map[string]any {
-	return d.Spec.VRole.toMap()
-}
-
-func (d *KubernetesAuthEngineRole) PrepareInternalValues(context context.Context, object client.Object) error {
-	log := log.FromContext(context)
-	if d.Spec.TargetNamespaces.TargetNamespaceSelector != nil {
-		namespaces, err := d.findSelectedNamespaceNames(context)
+	payload := d.Spec.VRole.toMap()
+	if selector := d.Spec.TargetNamespaces.TargetNamespaceSelector; selector != nil {
+		payload["bound_service_account_namespaces"] = []any{}
+		raw, err := json.Marshal(selector)
 		if err != nil {
-			log.Error(err, "unable to retrieve selected namespaces", "instance", object)
-			return err
-		}
-		if len(namespaces) < 1 {
-			// workaround for when there are no namespace, as we don't want this call to error out
-			d.SetInternalNamespaces([]string{"__no_namespace__"})
+			payload["bound_service_account_namespace_selector"] = ""
 		} else {
-			d.SetInternalNamespaces(namespaces)
+			payload["bound_service_account_namespace_selector"] = string(raw)
 		}
 	} else {
-		d.SetInternalNamespaces(d.Spec.TargetNamespaces.TargetNamespaces)
+		payload["bound_service_account_namespaces"] = vaultutils.ToInterfaceArray(d.Spec.TargetNamespaces.TargetNamespaces)
+		payload["bound_service_account_namespace_selector"] = ""
 	}
-	return nil
-}
-
-func (r *KubernetesAuthEngineRole) findSelectedNamespaceNames(context context.Context) ([]string, error) {
-	log := log.FromContext(context)
-	result := []string{}
-	namespaceList := &corev1.NamespaceList{}
-	labelSelector, err := metav1.LabelSelectorAsSelector(r.Spec.TargetNamespaces.TargetNamespaceSelector)
-	if err != nil {
-		log.Error(err, "unable to create selector from label selector", "selector", r.Spec.TargetNamespaces.TargetNamespaceSelector)
-		return nil, err
-	}
-	kubeClient := vaultutils.KubeClientFromContext(context)
-	err = kubeClient.List(context, namespaceList, &client.ListOptions{
-		LabelSelector: labelSelector,
-	})
-	if err != nil {
-		log.Error(err, "unable to retrieve the list of namespaces")
-		return nil, err
-	}
-	for i := range namespaceList.Items {
-		result = append(result, namespaceList.Items[i].Name)
-	}
-	return result, nil
+	return payload
 }
 
 func (r *KubernetesAuthEngineRole) IsValid() (bool, error) {
@@ -189,9 +156,6 @@ type VRole struct {
 	// +kubebuilder:validation:Enum:={"service","batch","default","default-service","default-batch"}
 	// +kubebuilder:default="default"
 	TokenType string `json:"tokenType,omitempty" vault:"token_type"`
-
-	// this field is for internal use and will not be serialized
-	namespaces []string `json:"-"`
 }
 
 // KubernetesAuthEngineRoleStatus defines the observed state of KubernetesAuthEngineRole
@@ -210,10 +174,6 @@ func (m *KubernetesAuthEngineRole) GetConditions() []metav1.Condition {
 
 func (m *KubernetesAuthEngineRole) SetConditions(conditions []metav1.Condition) {
 	m.Status.Conditions = conditions
-}
-
-func (m *KubernetesAuthEngineRole) SetInternalNamespaces(namespaces []string) {
-	m.Spec.namespaces = namespaces
 }
 
 //+kubebuilder:object:root=true
@@ -242,9 +202,7 @@ func init() {
 }
 
 func (i *VRole) toMap() map[string]any {
-	payload := vaultutils.StructToVaultPayload(i)
-	payload["bound_service_account_namespaces"] = vaultutils.ToInterfaceArray(i.namespaces)
-	return payload
+	return vaultutils.StructToVaultPayload(i)
 }
 
 func (r *KubernetesAuthEngineRole) isValid() error {

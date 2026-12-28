@@ -1,14 +1,11 @@
 package v1alpha1
 
 import (
-	"context"
 	"encoding/json"
 	"reflect"
-	"sort"
 	"testing"
 
 	vaultutils "github.com/redhat-cop/vault-config-operator/api/v1alpha1/utils"
-	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -66,29 +63,27 @@ func TestVRoleToMap(t *testing.T) {
 		TokenNumUses:          0,
 		TokenPeriod:           0,
 		TokenType:             "default",
-		namespaces:            []string{"ns1", "ns2"},
 	}
 
 	result := role.toMap()
 
-	if len(result) != 13 {
-		t.Errorf("expected 13 keys in map (with audience), got %d", len(result))
+	if len(result) != 12 {
+		t.Errorf("expected 12 keys in map (with audience), got %d", len(result))
 	}
 
 	expected := map[string]any{
-		"bound_service_account_names":      []any{"sa1", "sa2"},
-		"bound_service_account_namespaces": []any{"ns1", "ns2"},
-		"alias_name_source":                "serviceaccount_uid",
-		"audience":                         aud,
-		"token_ttl":                        json.Number("3600"),
-		"token_max_ttl":                    json.Number("86400"),
-		"token_policies":                   []any{"policy1", "policy2"},
-		"token_bound_cidrs":                []any{"10.0.0.0/8"},
-		"token_explicit_max_ttl":           json.Number("0"),
-		"token_no_default_policy":          false,
-		"token_num_uses":                   0,
-		"token_period":                     json.Number("0"),
-		"token_type":                       "default",
+		"bound_service_account_names": []any{"sa1", "sa2"},
+		"alias_name_source":           "serviceaccount_uid",
+		"audience":                    aud,
+		"token_ttl":                   json.Number("3600"),
+		"token_max_ttl":               json.Number("86400"),
+		"token_policies":              []any{"policy1", "policy2"},
+		"token_bound_cidrs":           []any{"10.0.0.0/8"},
+		"token_explicit_max_ttl":      json.Number("0"),
+		"token_no_default_policy":     false,
+		"token_num_uses":              0,
+		"token_period":                json.Number("0"),
+		"token_type":                  "default",
 	}
 
 	if !reflect.DeepEqual(result, expected) {
@@ -100,7 +95,6 @@ func TestVRoleToMapAudienceNil(t *testing.T) {
 	role := VRole{
 		TargetServiceAccounts: []string{"default"},
 		Policies:              []string{"reader"},
-		namespaces:            []string{"default"},
 	}
 
 	result := role.toMap()
@@ -109,8 +103,8 @@ func TestVRoleToMapAudienceNil(t *testing.T) {
 		t.Error("expected no 'audience' key when Audience is nil")
 	}
 
-	if len(result) != 12 {
-		t.Errorf("expected 12 keys in map (without audience), got %d", len(result))
+	if len(result) != 11 {
+		t.Errorf("expected 11 keys in map (without audience), got %d", len(result))
 	}
 }
 
@@ -120,7 +114,6 @@ func TestVRoleToMapAudienceSet(t *testing.T) {
 		TargetServiceAccounts: []string{"default"},
 		Audience:              &aud,
 		Policies:              []string{"reader"},
-		namespaces:            []string{"default"},
 	}
 
 	result := role.toMap()
@@ -138,26 +131,128 @@ func TestVRoleToMapAudienceSet(t *testing.T) {
 		t.Errorf("expected audience value 'my-aud', got '%s'", audStr)
 	}
 
-	if len(result) != 13 {
-		t.Errorf("expected 13 keys in map (with audience), got %d", len(result))
+	if len(result) != 12 {
+		t.Errorf("expected 12 keys in map (with audience), got %d", len(result))
 	}
 }
 
-func TestVRoleToMapUnexportedNamespaces(t *testing.T) {
-	role := VRole{
-		TargetServiceAccounts: []string{"default"},
-		Policies:              []string{"reader"},
+func TestKubernetesAuthEngineRoleGetPayloadStaticNamespaces(t *testing.T) {
+	role := baseKubernetesAuthEngineRole()
+	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
+		TargetNamespaces: []string{"ns-a", "ns-b"},
 	}
-	role.namespaces = []string{"ns-a", "ns-b", "ns-c"}
 
-	result := role.toMap()
+	result := role.GetPayload()
 
-	ns, ok := result["bound_service_account_namespaces"].([]any)
+	expectedNamespaces := []any{"ns-a", "ns-b"}
+	if !reflect.DeepEqual(result["bound_service_account_namespaces"], expectedNamespaces) {
+		t.Errorf("bound_service_account_namespaces = %v, want %v", result["bound_service_account_namespaces"], expectedNamespaces)
+	}
+	if result["bound_service_account_namespace_selector"] != "" {
+		t.Errorf("bound_service_account_namespace_selector = %v, want empty string", result["bound_service_account_namespace_selector"])
+	}
+}
+
+func TestKubernetesAuthEngineRoleGetPayloadMatchLabelsSelector(t *testing.T) {
+	role := baseKubernetesAuthEngineRole()
+	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
+		TargetNamespaceSelector: &metav1.LabelSelector{
+			MatchLabels: map[string]string{"env": "prod"},
+		},
+	}
+
+	result := role.GetPayload()
+
+	if !reflect.DeepEqual(result["bound_service_account_namespaces"], []any{}) {
+		t.Errorf("bound_service_account_namespaces = %v, want empty list", result["bound_service_account_namespaces"])
+	}
+
+	selector, ok := result["bound_service_account_namespace_selector"].(string)
 	if !ok {
-		t.Fatal("expected bound_service_account_namespaces to be []any")
+		t.Fatalf("bound_service_account_namespace_selector type = %T, want string", result["bound_service_account_namespace_selector"])
 	}
-	if !reflect.DeepEqual(ns, []any{"ns-a", "ns-b", "ns-c"}) {
-		t.Errorf("expected namespaces [ns-a ns-b ns-c], got %v", ns)
+
+	var decoded map[string]any
+	if err := json.Unmarshal([]byte(selector), &decoded); err != nil {
+		t.Fatalf("selector is not JSON: %v (%q)", err, selector)
+	}
+
+	expected := map[string]any{
+		"matchLabels": map[string]any{"env": "prod"},
+	}
+	if !reflect.DeepEqual(decoded, expected) {
+		t.Errorf("selector JSON = %v, want %v", decoded, expected)
+	}
+	if selector == "" {
+		t.Error("expected non-empty selector JSON")
+	}
+}
+
+func TestKubernetesAuthEngineRoleGetPayloadEmptySelector(t *testing.T) {
+	role := baseKubernetesAuthEngineRole()
+	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
+		TargetNamespaceSelector: &metav1.LabelSelector{},
+	}
+
+	result := role.GetPayload()
+
+	if !reflect.DeepEqual(result["bound_service_account_namespaces"], []any{}) {
+		t.Errorf("bound_service_account_namespaces = %v, want empty list", result["bound_service_account_namespaces"])
+	}
+
+	selector, ok := result["bound_service_account_namespace_selector"].(string)
+	if !ok {
+		t.Fatalf("bound_service_account_namespace_selector type = %T, want string", result["bound_service_account_namespace_selector"])
+	}
+
+	var decoded map[string]any
+	if err := json.Unmarshal([]byte(selector), &decoded); err != nil {
+		t.Fatalf("selector is not JSON: %v (%q)", err, selector)
+	}
+	if !reflect.DeepEqual(decoded, map[string]any{}) {
+		t.Errorf("selector JSON = %v, want empty object", decoded)
+	}
+}
+
+func TestKubernetesAuthEngineRoleGetPayloadSelectorDoesNotWritePlaceholder(t *testing.T) {
+	role := baseKubernetesAuthEngineRole()
+	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
+		TargetNamespaceSelector: &metav1.LabelSelector{
+			MatchLabels: map[string]string{"env": "staging"},
+		},
+	}
+
+	result := role.GetPayload()
+
+	namespaces, ok := result["bound_service_account_namespaces"].([]any)
+	if !ok {
+		t.Fatalf("bound_service_account_namespaces type = %T, want []any", result["bound_service_account_namespaces"])
+	}
+	for _, ns := range namespaces {
+		if ns == "__no_namespace__" {
+			t.Fatal("selector payload must not write the __no_namespace__ placeholder")
+		}
+	}
+	if len(namespaces) != 0 {
+		t.Errorf("selector payload namespaces = %v, want empty list", namespaces)
+	}
+}
+
+func kubernetesAuthEngineRoleVaultPayload(namespaces []any, selector string) map[string]any {
+	return map[string]any{
+		"bound_service_account_names":              []any{"sa1"},
+		"bound_service_account_namespaces":         namespaces,
+		"bound_service_account_namespace_selector": selector,
+		"alias_name_source":                        "serviceaccount_uid",
+		"token_ttl":                                json.Number("0"),
+		"token_max_ttl":                            json.Number("0"),
+		"token_policies":                           []any{"policy1"},
+		"token_bound_cidrs":                        []any{},
+		"token_explicit_max_ttl":                   json.Number("0"),
+		"token_no_default_policy":                  false,
+		"token_num_uses":                           0,
+		"token_period":                             json.Number("0"),
+		"token_type":                               "default",
 	}
 }
 
@@ -169,12 +264,14 @@ func TestKubernetesAuthEngineRoleIsEquivalentMatching(t *testing.T) {
 				AliasNameSource:       "serviceaccount_uid",
 				Policies:              []string{"policy1"},
 				TokenType:             "default",
-				namespaces:            []string{"default"},
+			},
+			TargetNamespaces: vaultutils.TargetNamespaceConfig{
+				TargetNamespaces: []string{"default"},
 			},
 		},
 	}
 
-	payload := role.Spec.VRole.toMap()
+	payload := kubernetesAuthEngineRoleVaultPayload([]any{"default"}, "")
 
 	if !vaultutils.IsEquivalentToDesiredState(role, payload) {
 		t.Error("expected matching payload to be equivalent")
@@ -186,13 +283,17 @@ func TestKubernetesAuthEngineRoleIsEquivalentNonMatching(t *testing.T) {
 		Spec: KubernetesAuthEngineRoleSpec{
 			VRole: VRole{
 				TargetServiceAccounts: []string{"sa1"},
+				AliasNameSource:       "serviceaccount_uid",
 				Policies:              []string{"policy1"},
-				namespaces:            []string{"default"},
+				TokenType:             "default",
+			},
+			TargetNamespaces: vaultutils.TargetNamespaceConfig{
+				TargetNamespaces: []string{"default"},
 			},
 		},
 	}
 
-	payload := role.Spec.VRole.toMap()
+	payload := kubernetesAuthEngineRoleVaultPayload([]any{"default"}, "")
 	payload["alias_name_source"] = "serviceaccount_name"
 
 	if vaultutils.IsEquivalentToDesiredState(role, payload) {
@@ -205,13 +306,17 @@ func TestKubernetesAuthEngineRoleIsEquivalentExtraFields(t *testing.T) {
 		Spec: KubernetesAuthEngineRoleSpec{
 			VRole: VRole{
 				TargetServiceAccounts: []string{"sa1"},
+				AliasNameSource:       "serviceaccount_uid",
 				Policies:              []string{"policy1"},
-				namespaces:            []string{"default"},
+				TokenType:             "default",
+			},
+			TargetNamespaces: vaultutils.TargetNamespaceConfig{
+				TargetNamespaces: []string{"default"},
 			},
 		},
 	}
 
-	payload := role.Spec.VRole.toMap()
+	payload := kubernetesAuthEngineRoleVaultPayload([]any{"default"}, "")
 	payload["extra_vault_field"] = "unexpected"
 
 	if !vaultutils.IsEquivalentToDesiredState(role, payload) {
@@ -260,72 +365,5 @@ func baseKubernetesAuthEngineRole() *KubernetesAuthEngineRole {
 				Policies:              []string{"p1"},
 			},
 		},
-	}
-}
-
-func TestKubernetesAuthEngineRole_PrepareInternalValues_ExplicitNamespaces(t *testing.T) {
-	role := baseKubernetesAuthEngineRole()
-	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
-		TargetNamespaces: []string{"ns1", "ns2"},
-	}
-	ctx := pivContext(newFakeKubeClient(), nil)
-
-	if err := role.PrepareInternalValues(ctx, role); err != nil {
-		t.Fatalf("PrepareInternalValues: %v", err)
-	}
-	if !reflect.DeepEqual(role.Spec.namespaces, []string{"ns1", "ns2"}) {
-		t.Fatalf("namespaces: got %v", role.Spec.namespaces)
-	}
-}
-
-func TestKubernetesAuthEngineRole_PrepareInternalValues_LabelSelector(t *testing.T) {
-	nsA := &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{Name: "labeled-a", Labels: map[string]string{"env": "test"}},
-	}
-	nsB := &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{Name: "labeled-b", Labels: map[string]string{"env": "test"}},
-	}
-	kube := newFakeKubeClient(nsA, nsB)
-	role := baseKubernetesAuthEngineRole()
-	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
-		TargetNamespaceSelector: &metav1.LabelSelector{
-			MatchLabels: map[string]string{"env": "test"},
-		},
-	}
-	handler := newFakeVaultHandler()
-	vc, ts := newFakeVaultClient(t, handler)
-	defer ts.Close()
-	ctx := pivContext(kube, vc)
-
-	if err := role.PrepareInternalValues(ctx, role); err != nil {
-		t.Fatalf("PrepareInternalValues: %v", err)
-	}
-	got := append([]string(nil), role.Spec.namespaces...)
-	sort.Strings(got)
-	want := []string{"labeled-a", "labeled-b"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("namespaces: got %v want %v", got, want)
-	}
-}
-
-func TestKubernetesAuthEngineRole_PrepareInternalValues_LabelSelectorNoMatch(t *testing.T) {
-	ns := &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{Name: "other-ns", Labels: map[string]string{"env": "prod"}},
-	}
-	kube := newFakeKubeClient(ns)
-	role := baseKubernetesAuthEngineRole()
-	role.Spec.TargetNamespaces = vaultutils.TargetNamespaceConfig{
-		TargetNamespaceSelector: &metav1.LabelSelector{
-			MatchLabels: map[string]string{"env": "staging"},
-		},
-	}
-	ctx := context.Background()
-	ctx = vaultutils.ContextWithKubeClient(ctx, kube)
-
-	if err := role.PrepareInternalValues(ctx, role); err != nil {
-		t.Fatalf("PrepareInternalValues: %v", err)
-	}
-	if !reflect.DeepEqual(role.Spec.namespaces, []string{"__no_namespace__"}) {
-		t.Fatalf("namespaces: got %v", role.Spec.namespaces)
 	}
 }
