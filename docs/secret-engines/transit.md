@@ -65,6 +65,10 @@ vault write [namespace/]transit/keys/my-encryption-key/config \
 | allowPlaintextBackup | bool | No | Whether plaintext backup of the key is allowed. One-way: can be set to `true` but never unset. Mutable |
 | autoRotatePeriod | string | No | Period for automatic key rotation (duration format, e.g., `720h`). `"0"` disables auto-rotation. Minimum `1h` when enabled. Mutable |
 
+### Deletion Behavior
+
+When a `TransitSecretEngineKey` CR is deleted from Kubernetes, the operator deletes the corresponding Vault key when `deletionAllowed` is true. If the Vault key is already absent, CR deletion still completes.
+
 ## See Also
 
 - [Authentication](../auth-section.md) — Common authentication section configuration
