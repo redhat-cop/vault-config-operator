@@ -18,6 +18,7 @@ package utils
 
 import (
 	"context"
+	"strings"
 
 	vault "github.com/hashicorp/vault/api"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -66,7 +67,7 @@ func (ve *VaultTransitKeyEndpoint) CreateOrUpdate(ctx context.Context) error {
 			// remains in Vault, the error is returned, and the reconciler will
 			// retry the config write on the next reconcile loop.
 			log.Error(err, "config write failed after key creation, attempting best-effort rollback", "path", ve.transitKeyObject.GetPath())
-			if delErr := deleteIfExists(ctx, ve.transitKeyObject.GetPath()); delErr != nil {
+			if delErr := ve.DeleteIfExists(ctx); delErr != nil {
 				log.Error(delErr, "best-effort rollback failed (key may be orphaned until next successful reconcile)", "path", ve.transitKeyObject.GetPath())
 			}
 			return err
@@ -85,13 +86,33 @@ func (ve *VaultTransitKeyEndpoint) DeleteIfExists(ctx context.Context) error {
 	vaultClient := VaultClientFromContext(ctx)
 	_, err := vaultClient.Logical().Delete(ve.transitKeyObject.GetPath())
 	if err != nil {
-		if respErr, ok := err.(*vault.ResponseError); ok {
-			if respErr.StatusCode == 404 {
-				return nil
-			}
+		if isTransitKeyAlreadyGone(err) {
+			return nil
 		}
 		log.Error(err, "unable to delete object at", "path", ve.transitKeyObject.GetPath())
 		return err
 	}
 	return nil
+}
+
+// isTransitKeyAlreadyGone reports whether Vault says the Transit key is already absent.
+// Vault and OpenBao answer DELETE of a missing Transit key with HTTP 400 and
+// "could not delete key; not found". Other 400s, including deletion_allowed=false, stay errors.
+func isTransitKeyAlreadyGone(err error) bool {
+	respErr, ok := err.(*vault.ResponseError)
+	if !ok {
+		return false
+	}
+	if respErr.StatusCode == 404 {
+		return true
+	}
+	if respErr.StatusCode != 400 {
+		return false
+	}
+	for _, vaultErr := range respErr.Errors {
+		if strings.Contains(vaultErr, "could not delete key; not found") {
+			return true
+		}
+	}
+	return strings.Contains(respErr.Error(), "could not delete key; not found")
 }

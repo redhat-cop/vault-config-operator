@@ -192,6 +192,56 @@ var _ = Describe("TransitSecretEngineKey controller", Ordered, func() {
 		})
 	})
 
+	Context("When deleting a TransitSecretEngineKey after the Vault key is already gone", func() {
+		It("Should finish CR deletion without remaining Terminating", func() {
+			By("Creating a deletable TransitSecretEngineKey")
+			keyInstance, err := controllertestutils.DecodeInstance[*redhatcopv1alpha1.TransitSecretEngineKey]("../../test/transit/transit-secret-engine-key.yaml")
+			Expect(err).To(BeNil())
+			keyInstance.Namespace = vaultTestNamespaceName
+			keyInstance.Name = "already-gone-transit-key"
+			keyInstance.Spec.DeletionAllowed = true
+			Expect(k8sIntegrationClient.Create(ctx, keyInstance)).Should(Succeed())
+
+			lookupKey := types.NamespacedName{Name: keyInstance.Name, Namespace: vaultTestNamespaceName}
+			created := &redhatcopv1alpha1.TransitSecretEngineKey{}
+			Eventually(func() bool {
+				err := k8sIntegrationClient.Get(ctx, lookupKey, created)
+				if err != nil {
+					return false
+				}
+				for _, condition := range created.Status.Conditions {
+					if condition.Type == vaultresourcecontroller.ReconcileSuccessful && condition.Status == metav1.ConditionTrue {
+						return true
+					}
+				}
+				return false
+			}, timeout, interval).Should(BeTrue())
+
+			By("Verifying the key exists in Vault")
+			secret, err := vaultClient.Logical().Read("test-vault-config-operator/transit/keys/already-gone-transit-key")
+			Expect(err).To(BeNil())
+			Expect(secret).NotTo(BeNil())
+
+			By("Deleting the Transit key directly in Vault")
+			_, err = vaultClient.Logical().Delete("test-vault-config-operator/transit/keys/already-gone-transit-key")
+			Expect(err).To(BeNil())
+			Eventually(func() bool {
+				secret, err := vaultClient.Logical().Read("test-vault-config-operator/transit/keys/already-gone-transit-key")
+				return err == nil && secret == nil
+			}, timeout, interval).Should(BeTrue())
+
+			By("Deleting the TransitSecretEngineKey CR")
+			Expect(k8sIntegrationClient.Get(ctx, lookupKey, created)).Should(Succeed())
+			Expect(k8sIntegrationClient.Delete(ctx, created)).Should(Succeed())
+
+			By("Waiting until the CR is gone")
+			Eventually(func() bool {
+				err := k8sIntegrationClient.Get(ctx, lookupKey, &redhatcopv1alpha1.TransitSecretEngineKey{})
+				return apierrors.IsNotFound(err)
+			}, timeout, interval).Should(BeTrue())
+		})
+	})
+
 	Context("When deleting a TransitSecretEngineKey", func() {
 		It("Should remove the key from Vault", func() {
 			By("Verifying deletion_allowed is true before deletion")
