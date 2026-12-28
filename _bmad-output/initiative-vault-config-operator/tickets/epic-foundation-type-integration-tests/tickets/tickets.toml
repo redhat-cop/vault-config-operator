@@ -1,0 +1,50 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Integration tests for Policy type"
+description = "integration tests for the Policy type covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-integration-tests-for-policy-type"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Integration tests for PasswordPolicy type"
+description = "integration tests for the PasswordPolicy type covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-2-integration-tests-for-passwordpolicy-type"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Integration tests for SecretEngineMount type"
+description = "integration tests for the SecretEngineMount type covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-3-integration-tests-for-secretenginemount-type"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Integration tests for AuthEngineMount type"
+description = "integration tests for the AuthEngineMount type covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-4-integration-tests-for-authenginemount-type"
+

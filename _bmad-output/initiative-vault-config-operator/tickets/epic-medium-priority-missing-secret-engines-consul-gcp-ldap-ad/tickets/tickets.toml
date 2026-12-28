@@ -1,0 +1,38 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Consul Secret Engine — Config and Role CRDs"
+description = "CRDs for ConsulSecretEngineConfig and ConsulSecretEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "12-1-consul-secret-engine-config-and-role-crds"
+
+[[entry]]
+id = 2
+type = "story"
+title = "GCP Secret Engine — Config and Role CRDs"
+description = "CRDs for GCPSecretEngineConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "12-2-gcp-secret-engine-config-and-role-crds"
+
+[[entry]]
+id = 3
+type = "story"
+title = "LDAP/AD Secret Engine — Config and Role CRDs"
+description = "CRDs for LDAPSecretEngineConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "12-3-ldap-ad-secret-engine-config-and-role-crds"
+

@@ -1,0 +1,62 @@
+# migrated v6 stories
+
+[[entry]]
+id = 0
+type = "story"
+title = "Stabilize Integration Test Infrastructure"
+description = "the `make integration` pipeline to be idempotent"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-0-stabilize-integration-test-infrastructure"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Add Update scenarios to VaultSecret integration tests"
+description = "integration tests that modify a VaultSecret spec field and verify the reconciler updates the Kubernetes Secret accordingly"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-1-add-update-scenarios-to-vaultsecret-integration-tests"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add Update scenarios to RandomSecret integration tests"
+description = "integration tests that modify a RandomSecret spec and verify the reconciler updates the Vault secret"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-2-add-update-scenarios-to-randomsecret-integration-tests"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Add Update scenarios to Entity and EntityAlias integration tests"
+description = "integration tests that modify Entity/EntityAlias specs and verify reconciliation"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-3-add-update-scenarios-to-entity-and-entityalias-integration-tests"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Add Update scenarios to PKI and DatabaseSecretEngineStaticRole integration tests"
+description = "integration tests that modify PKI config/role and DB static role specs"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-4-add-update-scenarios-to-pki-and-databasesecretenginestaticrole-integration-tests"
+

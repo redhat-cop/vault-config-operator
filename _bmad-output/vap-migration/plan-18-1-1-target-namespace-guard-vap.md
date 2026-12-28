@@ -13,7 +13,7 @@ review_source: 'pinned'
 lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
-  - '_bmad-output/implementation-artifacts/18-1-1-target-namespace-guard-vap.md'
+  - '_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-target-namespace-guard-vap-plan.md'
   - '_bmad-output/vap-migration/plan-18-1-vap-infrastructure-and-universal-immutability-policies.md'
 ---
 

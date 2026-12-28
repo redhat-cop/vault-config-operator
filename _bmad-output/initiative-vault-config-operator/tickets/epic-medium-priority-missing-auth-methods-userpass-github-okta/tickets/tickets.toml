@@ -1,0 +1,38 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Userpass Auth Engine — User CRD"
+description = "a CRD for UserpassAuthEngineUser"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "15-1-userpass-auth-engine-user-crd"
+
+[[entry]]
+id = 2
+type = "story"
+title = "GitHub Auth Engine — Config and Team/Org Mapping CRDs"
+description = "CRDs for GitHubAuthEngineConfig and GitHubAuthEngineTeamMap/UserMap"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "15-2-github-auth-engine-config-and-team-org-mapping-crds"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Okta Auth Engine — Config and Group CRDs"
+description = "CRDs for OktaAuthEngineConfig and OktaAuthEngineGroup"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "15-3-okta-auth-engine-config-and-group-crds"
+

@@ -1,0 +1,38 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "AWS Secret Engine — Config and Role CRDs"
+description = "CRDs for AWSSecretEngineConfig (root credentials config) and AWSSecretEngineRole (IAM user"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-1-aws-secret-engine-config-and-role-crds"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Transit Secret Engine — Config and Key CRDs"
+description = "CRDs for TransitSecretEngineKey (encryption key lifecycle)"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-2-transit-secret-engine-config-and-key-crds"
+
+[[entry]]
+id = 3
+type = "story"
+title = "SSH Secret Engine — Config and Role CRDs"
+description = "CRDs for SSHSecretEngineConfig and SSHSecretEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-3-ssh-secret-engine-config-and-role-crds"
+

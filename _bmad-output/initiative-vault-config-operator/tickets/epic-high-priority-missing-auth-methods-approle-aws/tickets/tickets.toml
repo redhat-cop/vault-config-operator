@@ -1,0 +1,26 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "AppRole Auth Engine — Config and Role CRDs"
+description = "a CRD for AppRoleAuthEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "14-1-approle-auth-engine-config-and-role-crds"
+
+[[entry]]
+id = 2
+type = "story"
+title = "AWS Auth Engine — Config and Role CRDs"
+description = "CRDs for AWSAuthEngineClientConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "14-2-aws-auth-engine-config-and-role-crds"
+

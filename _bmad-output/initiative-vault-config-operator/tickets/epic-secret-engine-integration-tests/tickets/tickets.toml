@@ -1,0 +1,38 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Integration tests for DatabaseSecretEngineConfig and DatabaseSecretEngineRole"
+description = "integration tests for the Database secret engine config and role types covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-1-integration-tests-for-databasesecretengineconfig-and-databasesecretenginerole"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Integration tests for RabbitMQ secret engine types"
+description = "integration tests for RabbitMQSecretEngineConfig and RabbitMQSecretEngineRole covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-2-integration-tests-for-rabbitmq-secret-engine-types"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Integration tests for remaining secret engine types"
+description = "integration tests for KubernetesSecretEngineConfig and KubernetesSecretEngineRole covering create"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-3-integration-tests-for-remaining-secret-engine-types"
+

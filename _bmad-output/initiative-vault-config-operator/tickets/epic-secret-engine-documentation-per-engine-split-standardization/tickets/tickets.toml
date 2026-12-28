@@ -1,0 +1,50 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create secret-engines directory structure and index page"
+description = "an organized directory with an index page listing all secret engines"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d3-1-create-secret-engines-directory-structure-and-index-page"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Standardize Database secret engine docs"
+description = "comprehensive docs covering config"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d3-2-standardize-database-secret-engine-docs"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Standardize PKI and RabbitMQ secret engine docs"
+description = "complete docs with all common fields and examples"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d3-3-standardize-pki-and-rabbitmq-secret-engine-docs"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Standardize GitHub, Quay, Kubernetes, and Azure secret engine docs"
+description = "consistent"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d3-4-standardize-github-quay-kubernetes-and-azure-secret-engine-docs"
+

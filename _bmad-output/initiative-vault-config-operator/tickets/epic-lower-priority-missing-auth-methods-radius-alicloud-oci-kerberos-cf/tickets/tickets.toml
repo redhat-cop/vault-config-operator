@@ -1,0 +1,62 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "RADIUS Auth Engine — Config and User CRDs"
+description = "CRDs for RADIUSAuthEngineConfig and RADIUSAuthEngineUser"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "16-1-radius-auth-engine-config-and-user-crds"
+
+[[entry]]
+id = 2
+type = "story"
+title = "AliCloud Auth Engine — Config and Role CRDs"
+description = "a CRD for AliCloudAuthEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "16-2-alicloud-auth-engine-config-and-role-crds"
+
+[[entry]]
+id = 3
+type = "story"
+title = "OCI Auth Engine — Config and Role CRDs"
+description = "CRDs for OCIAuthEngineConfig and OCIAuthEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "16-3-oci-auth-engine-config-and-role-crds"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Kerberos Auth Engine — Config and LDAP Group CRDs"
+description = "CRDs for KerberosAuthEngineConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "16-4-kerberos-auth-engine-config-and-ldap-group-crds"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Cloud Foundry Auth Engine — Config and Role CRDs"
+description = "CRDs for CFAuthEngineConfig and CFAuthEngineRole"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "16-5-cloud-foundry-auth-engine-config-and-role-crds"
+

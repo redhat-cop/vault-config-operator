@@ -13,7 +13,7 @@ review_source: 'pinned'
 lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
-  - '_bmad-output/implementation-artifacts/18-1-vap-infrastructure-and-universal-immutability-policies.md'
+  - '_bmad-output/initiative-vault-config-operator/tickets/epic-webhook-to-vap-migration-validation-gap-fix/tickets/story-vap-infrastructure-universal-immutability-policies-plan.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

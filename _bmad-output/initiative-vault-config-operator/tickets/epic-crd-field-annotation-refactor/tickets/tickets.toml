@@ -1,0 +1,98 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "LDAP Auth Engine Types — Annotation Refactor"
+description = "the LDAPAuthEngineConfig and LDAPAuthEngineGroup field annotations to follow the CRD Field Default & Validation Rules"
+verify = "1. **Given** the `LDAPConfig` struct fields with `+kubebuilder:default=''` or `+kubebuilder:default=false` or `+kubebuilder:default=0` **When** the markers are removed and `omitempty` is ensured on their JSON tags **Then** `make manifests generate test` passes 2. **Given** `TLSMinVersion` and `TLSMaxVersion` with `+kubebuilder:default='tls12'` and `omitempty` **When** `omitempty` is removed from t"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-1-ldap-auth-engine-types-annotation-refactor"
+
+[[entry]]
+id = 2
+type = "story"
+title = "JWT/OIDC Auth Engine Types — Annotation Refactor"
+description = "the JWTOIDCAuthEngineConfig and JWTOIDCAuthEngineRole field annotations to follow the CRD Field Default & Validation Rules"
+verify = "1. **Given** all `+kubebuilder:default=''` / `false` / `0` fields **When** markers are removed and `omitempty` ensured **Then** schema is correct 2. **Given** `NamespaceInState` (default `true`, `omitempty`) **When** `omitempty` is removed **Then** field always serialized 3. **Given** `BoundClaimsType` (default `'string'`, `omitempty`) **When** `omitempty` is removed **Then** field always serializ"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-2-jwtoidc-auth-engine-types-annotation-refactor"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Kubernetes Auth & Secret Engine Types — Annotation Refactor"
+description = "the Kubernetes auth engine and secret engine types to follow the CRD Field Default & Validation Rules"
+verify = "1. **Given** zero-value defaults on `DisableISSValidation`, `DisableLocalCAJWT`, token fields **When** markers removed **Then** correct 2. **Given** `KubernetesHost` and `UseOperatorPodCA` have non-zero defaults with `omitempty` **When** `omitempty` removed **Then** always serialized 3. **Given** `AliasNameSource`, `TokenType`, `KubernetesRoleType` with non-zero defaults and `omitempty` **When** `"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-3-kubernetes-auth-and-secret-engine-types-annotation-refactor"
+
+[[entry]]
+id = "3a"
+type = "story"
+title = "Unstructured Fixture Creation for CRD Defaulting"
+description = "integration test fixtures to be created using unstructured objects that preserve YAML field semantics"
+verify = "1. **Given** a YAML fixture omitting fields with `+kubebuilder:default` **When** created via `CreateFromYAML` **Then** CRD defaults apply and validation passes 2. **Given** all integration tests use `CreateFromYAML` **When** `make integration` runs **Then** no regressions 3. **Given** explicit default values added in Stories 7.5.1–7.5.3 **When** reverted from fixtures **Then** tests still pass via"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-3a-unstructured-fixture-creation-for-crd-defaulting"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Azure & GCP Auth/Secret Engine Types — Annotation Refactor"
+description = "the Azure and GCP engine types to follow the CRD Field Default & Validation Rules"
+verify = "1. **Given** zero-value defaults across Azure/GCP role and config types **When** markers removed **Then** correct 2. **Given** `Environment` fields (both Azure configs) with non-zero defaults and `omitempty` **When** `omitempty` removed and `Enum` added **Then** validated at admission 3. **Given** GCP alias/metadata fields with non-zero defaults and `omitempty` **When** `omitempty` removed **Then*"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-4-azure-and-gcp-auth-secret-engine-types-annotation-refactor"
+
+[[entry]]
+id = 5
+type = "story"
+title = "PKI Secret Engine Types — Annotation Refactor"
+description = "the PKI secret engine config and role types to follow the CRD Field Default & Validation Rules"
+verify = "1. **Given** non-zero defaults (`Type`, `PrivateKeyType`, `Format`, `KeyType`, `KeyBits`, `MaxPathLength`, `CRLExpiry`, `CertificateKey`) with `omitempty` **When** `omitempty` removed **Then** always serialized 2. **Given** role fields (`UseCSRCommonName`, `UseCSRSans`, `NotBeforeDuration`, `KeyType`, `KeyBits`) with `omitempty` **When** `omitempty` removed **Then** always serialized 3. **Given** "
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-5-pki-secret-engine-types-annotation-refactor"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Identity & Remaining Types — Annotation Refactor"
+description = "all remaining CRD types to follow the CRD Field Default & Validation Rules"
+verify = "1. **Given** all remaining zero-value defaults **When** markers removed **Then** correct 2. **Given** all remaining non-zero defaults with `omitempty` **When** `omitempty` removed **Then** correct 3. **Given** all changes **When** `make manifests generate fmt vet test` passes **Then** no regressions"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-6-identity-and-remaining-types-annotation-refactor"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Validation Marker Sweep — Enum, Pattern, MinLength/MaxLength"
+description = "validation markers (`Enum`"
+verify = "1. **Given** TLS version fields (`tls10`-`tls13`) **When** `Enum` markers exist **Then** invalid strings rejected at admission 2. **Given** token type fields (service/batch/default) across all auth role types **When** `Enum` markers added **Then** consistent validation 3. **Given** key type fields (rsa/ec/ed25519) in PKI and identity types **When** `Enum` already present **Then** confirmed complet"
+covers = ['R1', 'R2', 'R3']
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-5-7-validation-marker-sweep-enum-pattern-minlength-maxlength"
+

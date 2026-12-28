@@ -1,0 +1,86 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "VAP Infrastructure + Universal Immutability Policies"
+description = "shared ValidatingAdmissionPolicy manifests for the three universal immutability rules (path"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-1-vap-infrastructure-and-universal-immutability-policies"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Credential Source + CRD-Specific VAPs"
+description = "the credential source validation and per-CRD unique validation rules migrated to VAPs"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-2-credential-source-and-crd-specific-vaps"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Webhook Code Removal + Residual Webhook Cleanup + CSV Version Bump"
+description = "the migrated validating webhook code removed and the remaining webhooks clearly documented"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-3-webhook-code-removal-and-residual-webhook-cleanup-and-csv-version-bump"
+
+[[entry]]
+id = 4
+type = "story"
+title = "VAP Test Suite — envtest + Integration Coverage"
+description = "comprehensive test coverage for all VAP rules in both envtest (unit tier) and Kind (integration tier)"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-4-vap-test-suite-envtest-and-integration-coverage"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Documentation — VAP Approach + Admission Control Guide"
+description = "documentation explaining the VAP-based admission control approach"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-5-documentation-vap-approach-and-admission-control-guide"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Project Context + Sprint Status Finalization"
+description = "the sprint-status.yaml"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-6-project-context-and-sprint-status-finalization"
+
+[[entry]]
+id = 11
+type = "story"
+title = "Target Namespace Guard VAP"
+description = "a shared parameterized ValidatingAdmissionPolicy that prevents Vault namespace changes when `targetNamespace` is set"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "18-1-1-target-namespace-guard-vap"
+

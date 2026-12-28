@@ -1,0 +1,110 @@
+# migrated v6 stories
+
+[[entry]]
+id = 0
+type = "story"
+title = "Migrate project layout from go/v3 to go/v4"
+description = "to migrate the project directory layout from Kubebuilder go/v3 to go/v4"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-0-migrate-project-layout-from-gov3-to-gov4"
+
+[[entry]]
+id = "0a"
+type = "story"
+title = "Kustomize v3 → v5 syntax migration"
+description = "to migrate the kustomize manifests from deprecated v3 syntax to v5 syntax"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-0a-kustomize-v3-to-v5-syntax-migration"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Upgrade Operator SDK from v1.31 to v1.42"
+description = "to upgrade Operator SDK from v1.31.0 to v1.42.3"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-1-upgrade-operator-sdk-from-v1-31-to-v1-42"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Upgrade Helm from v3.11 to v4.x"
+description = "to upgrade Helm from v3.11.0 to v4.2.3"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-2-upgrade-helm-from-v3-11-to-v4"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Upgrade golangci-lint from v1.59 to v2.x"
+description = "to upgrade golangci-lint from v1.64.8 to v2.12.2"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-3-upgrade-golangci-lint-from-v1-59-to-v2"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Upgrade OPM and Kustomize"
+description = "to upgrade OPM from v1.23.0 to v1.73.0 and Kustomize from v5.4.3 to v5.8.1"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-4-upgrade-opm-and-kustomize"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Remove kube-rbac-proxy and enable controller-runtime authn/authz"
+description = "to remove the kube-rbac-proxy sidecar and replace it with controller-runtime's built-in `WithAuthenticationAndAuthorization` filter for metrics endpoint protection"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-5-remove-kube-rbac-proxy-enable-authn-authz"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Helm chart kube-rbac-proxy removal and metrics rearchitecture"
+description = "to update the Helm chart to remove the kube-rbac-proxy sidecar and align the metrics architecture with the controller-runtime authn/authz approach"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-6-helm-chart-kube-rbac-proxy-removal-and-metrics-rearchitecture"
+
+[[entry]]
+id = 7
+type = "story"
+title = "CI pipeline adaptation and end-to-end validation"
+description = "to verify that all CI pipelines"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-7-ci-pipeline-adaptation-and-end-to-end-validation"
+

@@ -1,0 +1,62 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create auth-engines directory structure and index page"
+description = "an organized directory with an index page listing all auth engines"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d2-1-create-auth-engines-directory-structure-and-index-page"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Standardize Kubernetes auth engine docs"
+description = "comprehensive"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d2-2-standardize-kubernetes-auth-engine-docs"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Standardize LDAP auth engine docs"
+description = "well-structured LDAP auth docs that are comprehensive but not overwhelming"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d2-3-standardize-ldap-auth-engine-docs"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Standardize JWT/OIDC auth engine docs"
+description = "clear documentation for both JWT and OIDC modes"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d2-4-standardize-jwt-oidc-auth-engine-docs"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Standardize GCP and Azure auth engine docs"
+description = "consistent docs for GCP and Azure auth"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2']
+after = []
+hitl = false
+risk = "low"
+v6_key = "d2-5-standardize-gcp-and-azure-auth-engine-docs"
+

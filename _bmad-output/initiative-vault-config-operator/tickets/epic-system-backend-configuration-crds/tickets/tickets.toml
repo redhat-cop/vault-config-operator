@@ -1,0 +1,86 @@
+# migrated v6 stories
+
+[[entry]]
+id = 0
+type = "story"
+title = "Vault API Observability — HTTP Metrics + Reconcile Trace Logging"
+description = "Prometheus metrics tracking every Vault API call the operator makes"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-0-vault-api-observability-metrics-and-reconcile-trace-logging"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Quota Management CRDs (QuotaConfig + RateLimitQuota + LeaseCountQuota)"
+description = "CRDs for QuotaConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-1-quota-management-crds-quotaconfig-ratelimitquota-leasecountquota"
+
+[[entry]]
+id = 2
+type = "story"
+title = "System Configuration Singleton CRDs (CORSConfig + KeyRotationConfig)"
+description = "CRDs for CORSConfig and KeyRotationConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-2-system-config-singleton-crds-corsconfig-keyrotationconfig"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Rotation Policy CRD"
+description = "a CRD for RotationPolicy"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-3-rotation-policy-crd"
+
+[[entry]]
+id = 4
+type = "story"
+title = "UI and Observability CRDs (UICustomHeader + LoggerConfig)"
+description = "CRDs for UICustomHeader and LoggerConfig"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-4-ui-and-observability-crds-uicustomheader-loggerconfig"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Reflective toMap via `vault` Struct Tags + VaultObject Interface Simplification"
+description = "the struct-to-Vault-payload mapping driven by struct tags with a single runtime reflection walker"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-5-reflective-tomap-and-vaultobject-interface-simplification"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Generic Reconciler + Error Handling Enforcement"
+description = "a generic reconciler that eliminates the duplicated 70-line `Reconcile()` body from ~76 controller files"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1']
+after = []
+hitl = false
+risk = "low"
+v6_key = "17-6-generic-reconciler-and-error-handling-enforcement"
+

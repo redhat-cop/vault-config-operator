@@ -1,0 +1,50 @@
+# migrated v6 stories
+
+[[entry]]
+id = 1
+type = "story"
+title = "Upgrade Go from 1.22 to 1.26"
+description = "to upgrade the Go version from 1.22 to 1.26"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "8-1-upgrade-go-from-1-22-to-1-26"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Upgrade controller-runtime v0.17 → v0.24 and K8s libs v0.29 → v0.36"
+description = "to upgrade controller-runtime and K8s client libraries to the latest versions"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "8-2-upgrade-controller-runtime-and-k8s-libs"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Upgrade Makefile K8s-coupled tool versions"
+description = "to upgrade the Makefile tool versions that must track the K8s stack (controller-gen"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "8-3-upgrade-makefile-k8s-coupled-tool-versions"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Adapt CI pipeline and Dockerfiles for new versions"
+description = "the CI workflows and Dockerfiles to reflect the upgraded Go"
+verify = "The story acceptance criteria in the archived v6 record are met."
+covers = ['R1', 'R2', 'R3', 'R4', 'R5']
+after = []
+hitl = false
+risk = "low"
+v6_key = "8-4-adapt-ci-pipeline-and-dockerfiles-for-new-versions"
+
