@@ -1,11 +1,14 @@
 package v1alpha1
 
 import (
+	"encoding/json"
+	"net/http"
 	"strings"
 	"testing"
 
 	vaultutils "github.com/redhat-cop/vault-config-operator/api/v1alpha1/utils"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 func TestGroupAliasGetPath(t *testing.T) {
@@ -265,5 +268,206 @@ func TestGroupAlias_PrepareInternalValues_GroupNotFound(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "group not found") {
 		t.Fatalf("err: %v", err)
+	}
+}
+
+func TestGroupAlias_PrepareInternalValues_ReusesExistingAlias(t *testing.T) {
+	ga := &GroupAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "group-alias-res", Namespace: "default"},
+		Spec: GroupAliasSpec{
+			GroupAliasConfig: GroupAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				GroupName:           "my-group",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/group/name/my-group", map[string]any{
+		"id":    "group-uuid-567",
+		"alias": map[string]any{"id": "existing-alias-id", "name": "group-alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "group-uuid-567"},
+	})
+	handler.setGet("identity/group-alias", map[string]any{"id": "new-alias-id"})
+	counting := &countingVaultHandler{inner: handler}
+	vc, ts := newFakeVaultClient(t, counting)
+	defer ts.Close()
+	kube := newFakeKubeClient(ga)
+	ctx := pivContext(kube, vc)
+
+	if err := ga.PrepareInternalValues(ctx, ga); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if ga.Status.ID != "existing-alias-id" {
+		t.Errorf("Status.ID: got %q want %q", ga.Status.ID, "existing-alias-id")
+	}
+	if counting.writes != 0 {
+		t.Errorf("expected no Vault create, got %d writes", counting.writes)
+	}
+	stored := &GroupAlias{}
+	if err := kube.Get(ctx, client.ObjectKeyFromObject(ga), stored); err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if stored.Status.ID != "existing-alias-id" {
+		t.Errorf("persisted Status.ID: got %q", stored.Status.ID)
+	}
+}
+
+func TestGroupAlias_PrepareInternalValues_CreatesAliasWhenNoneMatches(t *testing.T) {
+	ga := &GroupAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "group-alias-res", Namespace: "default"},
+		Spec: GroupAliasSpec{
+			GroupAliasConfig: GroupAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				GroupName:           "my-group",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/group/name/my-group", map[string]any{
+		"id":    "group-uuid-567",
+		"alias": map[string]any{"id": "other-canonical-alias-id", "name": "group-alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "other-group"},
+	})
+	handler.setGet("identity/group-alias", map[string]any{"id": "new-alias-id"})
+	counting := &countingVaultHandler{inner: handler}
+	vc, ts := newFakeVaultClient(t, counting)
+	defer ts.Close()
+	ctx := pivContext(newFakeKubeClient(ga), vc)
+
+	if err := ga.PrepareInternalValues(ctx, ga); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if ga.Status.ID != "new-alias-id" {
+		t.Errorf("Status.ID: got %q want %q", ga.Status.ID, "new-alias-id")
+	}
+	if counting.writes != 1 {
+		t.Errorf("expected one Vault create, got %d writes", counting.writes)
+	}
+	if ga.Spec.retrievedName != "group-alias-res" || ga.Spec.retrievedMountAccessor != "auth_k8s_1234" || ga.Spec.retrievedCanonicalID != "group-uuid-567" {
+		t.Errorf("retrieved fields were not restored after status update: %+v", ga.Spec)
+	}
+}
+
+func TestGroupAlias_PrepareInternalValues_EmptyCreateResponse(t *testing.T) {
+	ga := &GroupAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "group-alias-res", Namespace: "default"},
+		Spec: GroupAliasSpec{
+			GroupAliasConfig: GroupAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				GroupName:           "my-group",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/group/name/my-group", map[string]any{
+		"id": "group-uuid-567",
+	})
+	vc, ts := newFakeVaultClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/identity/group-alias" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	defer ts.Close()
+	ctx := pivContext(newFakeKubeClient(ga), vc)
+
+	err := ga.PrepareInternalValues(ctx, ga)
+	if err == nil || !strings.Contains(err.Error(), "returned no id") {
+		t.Fatalf("err: %v", err)
+	}
+}
+
+func TestGroupAlias_PrepareInternalValues_CreateConflictReusesExistingAlias(t *testing.T) {
+	ga := &GroupAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "group-alias-res", Namespace: "default"},
+		Spec: GroupAliasSpec{
+			GroupAliasConfig: GroupAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				GroupName:           "my-group",
+			},
+		},
+	}
+	reads := 0
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	vc, ts := newFakeVaultClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/identity/group/name/my-group":
+			reads++
+			data := map[string]any{"id": "group-uuid-567"}
+			if reads > 1 {
+				data["alias"] = map[string]any{"id": "existing-alias-id", "name": "group-alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "group-uuid-567"}
+			}
+			handler.setGet("identity/group/name/my-group", data)
+		case r.URL.Path == "/v1/identity/group-alias":
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"errors": []string{"combination of mount and group alias name is already in use"},
+			})
+			return
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	defer ts.Close()
+	ctx := pivContext(newFakeKubeClient(ga), vc)
+
+	if err := ga.PrepareInternalValues(ctx, ga); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if ga.Status.ID != "existing-alias-id" {
+		t.Errorf("Status.ID: got %q want %q", ga.Status.ID, "existing-alias-id")
+	}
+}
+
+func TestGroupAlias_PrepareInternalValues_RetriesStatusConflict(t *testing.T) {
+	ga := &GroupAlias{
+		ObjectMeta: metav1.ObjectMeta{Name: "group-alias-res", Namespace: "default"},
+		Spec: GroupAliasSpec{
+			GroupAliasConfig: GroupAliasConfig{
+				AuthEngineMountPath: "kubernetes",
+				GroupName:           "my-group",
+			},
+		},
+	}
+	handler := newFakeVaultHandler()
+	handler.setGet("sys/auth/kubernetes", map[string]any{
+		"accessor": "auth_k8s_1234",
+		"type":     "kubernetes",
+	})
+	handler.setGet("identity/group/name/my-group", map[string]any{
+		"id":    "group-uuid-567",
+		"alias": map[string]any{"id": "existing-alias-id", "name": "group-alias-res", "mount_accessor": "auth_k8s_1234", "canonical_id": "group-uuid-567"},
+	})
+	vc, ts := newFakeVaultClient(t, handler)
+	defer ts.Close()
+	kube := &conflictOnceKubeClient{Client: newFakeKubeClient(ga), conflictsLeft: 1}
+	ctx := pivContext(kube, vc)
+
+	if err := ga.PrepareInternalValues(ctx, ga); err != nil {
+		t.Fatalf("PrepareInternalValues: %v", err)
+	}
+	if kube.conflictsLeft != 0 {
+		t.Fatal("expected status update conflict to be retried")
+	}
+	stored := &GroupAlias{}
+	if err := kube.Get(ctx, client.ObjectKeyFromObject(ga), stored); err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if stored.Status.ID != "existing-alias-id" {
+		t.Errorf("persisted Status.ID: got %q", stored.Status.ID)
 	}
 }

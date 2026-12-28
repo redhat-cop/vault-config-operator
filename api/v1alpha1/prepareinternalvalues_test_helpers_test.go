@@ -3,6 +3,7 @@ package v1alpha1
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -10,8 +11,10 @@ import (
 	vault "github.com/hashicorp/vault/api"
 	vaultutils "github.com/redhat-cop/vault-config-operator/api/v1alpha1/utils"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
@@ -111,4 +114,42 @@ func newTypedK8sSecret(namespace, name string, secretType corev1.SecretType, dat
 		Type:       secretType,
 		Data:       data,
 	}
+}
+
+type countingVaultHandler struct {
+	inner  http.Handler
+	writes int
+}
+
+func (h *countingVaultHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPut || r.Method == http.MethodPost {
+		h.writes++
+	}
+	h.inner.ServeHTTP(w, r)
+}
+
+type conflictOnceKubeClient struct {
+	client.Client
+	conflictsLeft int
+}
+
+func (c *conflictOnceKubeClient) Status() client.SubResourceWriter {
+	return &conflictOnceStatusWriter{SubResourceWriter: c.Client.Status(), client: c}
+}
+
+type conflictOnceStatusWriter struct {
+	client.SubResourceWriter
+	client *conflictOnceKubeClient
+}
+
+func (w *conflictOnceStatusWriter) Update(ctx context.Context, obj client.Object, opts ...client.SubResourceUpdateOption) error {
+	if w.client.conflictsLeft > 0 {
+		w.client.conflictsLeft--
+		return apierrors.NewConflict(
+			schema.GroupResource{Group: "redhatcop.redhat.io", Resource: "aliases"},
+			obj.GetName(),
+			fmt.Errorf("simulated conflict"),
+		)
+	}
+	return w.SubResourceWriter.Update(ctx, obj, opts...)
 }
