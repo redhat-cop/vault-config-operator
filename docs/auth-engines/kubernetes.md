@@ -141,7 +141,8 @@ spec:
 ```shell
 vault write [namespace/]auth/<path>/role/<role-name> \
     bound_service_account_names=vaultsa \
-    bound_service_account_namespaces=<dynamically resolved> \
+    bound_service_account_namespaces= \
+    bound_service_account_namespace_selector='{"matchLabels":{"postgresql-enabled":"true"}}' \
     token_policies=database-engine-admin \
     alias_name_source=serviceaccount_uid \
     token_type=default
@@ -171,9 +172,9 @@ vault write [namespace/]auth/<path>/role/<role-name> \
 
 ### Target Namespaces
 
-The `targetNamespaces` field determines which Kubernetes namespaces are bound to the Vault role. It contains exactly **one** of the following sub-fields (the webhook validates mutual exclusivity):
+The `targetNamespaces` field determines which Kubernetes namespaces are bound to the Vault role. It contains exactly **one** of the following sub-fields (admission validates mutual exclusivity):
 
-- **`targetNamespaceSelector`** — A Kubernetes [label selector](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors). Namespaces are resolved dynamically at each reconcile. An empty selector (`{}`) matches **all** namespaces in the cluster. If the selector matches zero namespaces, the role is written with `bound_service_account_namespaces=["__no_namespace__"]` to avoid Vault API errors.
+- **`targetNamespaceSelector`** — A Kubernetes [label selector](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors). The operator writes this selector as JSON to Vault `bound_service_account_namespace_selector` and writes an empty `bound_service_account_namespaces` list. Vault 1.16+ evaluates the selector at login. An empty selector (`{}`) matches **all** namespaces. `matchExpressions` are rejected because Vault does not support them. Vault needs a token reviewer JWT plus permission to get Namespaces so it can evaluate the selector.
 
   ```yaml
   targetNamespaces:
@@ -182,7 +183,7 @@ The `targetNamespaces` field determines which Kubernetes namespaces are bound to
         environment: production
   ```
 
-- **`targetNamespaces`** — A static list of namespace names. Must contain at least one entry.
+- **`targetNamespaces`** — A static list of namespace names. Must contain at least one entry. The operator writes those names to `bound_service_account_namespaces` and leaves `bound_service_account_namespace_selector` empty.
 
   ```yaml
   targetNamespaces:

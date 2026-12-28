@@ -12,6 +12,8 @@ spec:
   tokenType: "default"
   policies:
     - database-engine-admin
+  # Selector is written to Vault bound_service_account_namespace_selector (Vault 1.16+).
+  # matchExpressions are rejected. Vault needs a token reviewer JWT plus permission to get Namespaces.
   targetNamespaces:
     targetNamespaceSelector:
       matchLabels:

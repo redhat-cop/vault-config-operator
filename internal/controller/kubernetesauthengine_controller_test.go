@@ -4,6 +4,7 @@
 package controller
 
 import (
+	"encoding/json"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -156,7 +157,7 @@ var _ = Describe("KubernetesAuthEngine controllers", Ordered, func() {
 	})
 
 	Context("When creating a KubernetesAuthEngineRole with namespace selector", func() {
-		It("Should resolve the selector and set bound namespaces", func() {
+		It("Should write the selector and an empty namespace list", func() {
 
 			By("Loading and creating the KubernetesAuthEngineRole selector fixture")
 			name, err := decoder.CreateFromYAML(ctx, k8sIntegrationClient, "../../test/kubernetesauthengine/test-kube-auth-role-selector.yaml", vaultAdminNamespaceName)
@@ -181,14 +182,22 @@ var _ = Describe("KubernetesAuthEngine controllers", Ordered, func() {
 				return false
 			}, timeout, interval).Should(BeTrue())
 
-			By("Verifying the role in Vault has resolved namespace selector")
+			By("Verifying the role in Vault stores the selector and an empty namespace list")
 			secret, err := vaultClient.Logical().Read("auth/test-k8s-auth/test-kaec-mount/role/test-kaer-role-selector")
 			Expect(err).To(BeNil())
 			Expect(secret).NotTo(BeNil())
 
+			selector, ok := secret.Data["bound_service_account_namespace_selector"].(string)
+			Expect(ok).To(BeTrue(), "expected bound_service_account_namespace_selector to be a string")
+			var decodedSelector map[string]any
+			Expect(json.Unmarshal([]byte(selector), &decodedSelector)).To(Succeed())
+			Expect(decodedSelector).To(Equal(map[string]any{
+				"matchLabels": map[string]any{"database-engine-admin": "true"},
+			}))
+
 			boundSANamespaces, ok := secret.Data["bound_service_account_namespaces"].([]any)
 			Expect(ok).To(BeTrue(), "expected bound_service_account_namespaces to be []any")
-			Expect(boundSANamespaces).To(ContainElement("test-vault-config-operator"))
+			Expect(boundSANamespaces).To(BeEmpty())
 		})
 	})
 

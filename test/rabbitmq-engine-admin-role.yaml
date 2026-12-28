@@ -13,6 +13,5 @@ spec:
     - rabbitmq-engine-admin
   targetServiceAccounts: ["default"]
   targetNamespaces:
-    targetNamespaceSelector:
-      matchLabels:
-        rabbitmq-engine-admin: "true"
+    targetNamespaces:
+      - test-vault-config-operator

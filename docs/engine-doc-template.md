@@ -189,7 +189,8 @@ vault write [namespace/]{{auth_or_secrets_path}}/{{engine-mount-path}}/{{roles|g
 ```shell
 vault write [namespace/]auth/kubernetes/role/database-engine-admin \
     bound_service_account_names=vaultsa \
-    bound_service_account_namespaces=<dynamically generated> \
+    bound_service_account_namespaces= \
+    bound_service_account_namespace_selector='{"matchLabels":{"postgresql-enabled":"true"}}' \
     policies=database-engine-admin
 ```
 EXAMPLE (filled in) for LDAPAuthEngineGroup:
@@ -218,7 +219,7 @@ vault write [namespace/]auth/ldap/test/groups/test-3 \
 | connection | object | No | Override Vault connection settings. See [Vault Connection](contributing-vault-apis.md) |
 | policies | []string | No | Vault policies to associate with this role |
 | targetServiceAccounts | []string | No | Service accounts that can authenticate. Defaults to `default` |
-| targetNamespaces | object | Yes | Namespace binding configuration. Contains exactly one of `targetNamespaceSelector` (label selector) or `targetNamespaces` (static list) |
+| targetNamespaces | object | Yes | Namespace binding configuration. Contains exactly one of `targetNamespaceSelector` (label selector written to Vault `bound_service_account_namespace_selector`; Vault 1.16+ required; `matchExpressions` rejected; Vault needs a token reviewer JWT plus permission to get Namespaces) or `targetNamespaces` (static list written to `bound_service_account_namespaces`) |
 | tokenTTL | string | No | TTL for generated tokens |
 | tokenMaxTTL | string | No | Max TTL for generated tokens |
 -->

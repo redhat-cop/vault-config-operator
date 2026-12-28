@@ -146,8 +146,8 @@ spec:
                 minItems: 1
                 type: array
               targetNamespaces:
-                description: TargetNamespaces specifies how to retrieve the namespaces
-                  bound to this Vault role.
+                description: TargetNamespaces specifies how to bind Kubernetes namespaces
+                  to this Vault role.
                 properties:
                   targetNamespaceSelector:
                     description: TargetNamespaceSelector is a selector of namespaces

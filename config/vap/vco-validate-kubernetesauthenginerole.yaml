@@ -16,3 +16,8 @@ spec:
       (has(object.spec.targetNamespaces.targetNamespaceSelector) ? 1 : 0) +
       (has(object.spec.targetNamespaces.targetNamespaces) ? 1 : 0) == 1
     message: "only one of TargetNamespaceSelector or TargetNamespaces can be specified"
+  - expression: >-
+      !has(object.spec.targetNamespaces.targetNamespaceSelector) ||
+      !has(object.spec.targetNamespaces.targetNamespaceSelector.matchExpressions) ||
+      size(object.spec.targetNamespaces.targetNamespaceSelector.matchExpressions) == 0
+    message: "targetNamespaceSelector.matchExpressions are not supported"

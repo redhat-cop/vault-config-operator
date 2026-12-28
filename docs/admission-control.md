@@ -83,7 +83,7 @@ These policies enforce validation rules unique to individual CRD types. Each fol
 | `vco-validate-githubsecretengineconfig` | Exactly one of sshKeyReference.vaultSecret or sshKeyReference.secret (no randomSecret) |
 | `vco-validate-kerberosauthengineconfig-ldap` | LDAP credential source mutual exclusivity |
 | `vco-validate-kubernetesauthengineconfig` | tokenReviewerServiceAccount and tokenReviewerJWTSecret are mutually exclusive |
-| `vco-validate-kubernetesauthenginerole` | targetNamespaceSelector vs targetNamespaces mutual exclusivity |
+| `vco-validate-kubernetesauthenginerole` | targetNamespaceSelector vs targetNamespaces mutual exclusivity; targetNamespaceSelector.matchExpressions rejected |
 | `vco-validate-kubernetessecretengineconfig` | jwtReference.randomSecret is forbidden (only vaultSecret or secret) |
 | `vco-validate-ldapsecretengineconfig` | Bind credentials + bindDN required when using randomSecret |
 | `vco-validate-mongodbatlassecretengineconfig` | Root credentials + publicKey required when using randomSecret |

@@ -1271,6 +1271,83 @@ var _ = Describe("VAP CRD-Specific: KubernetesAuthEngineRole", func() {
 		Expect(k8sClient.Create(ctx, obj)).To(Succeed())
 		DeferCleanup(func() { _ = k8sClient.Delete(ctx, obj) })
 	})
+
+	It("should allow only matchLabels selector", func() {
+		obj := &KubernetesAuthEngineRole{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "vap-kar-labels-", Namespace: "default"},
+			Spec: KubernetesAuthEngineRoleSpec{
+				Authentication: defaultAuth(),
+				Path:           "k8s",
+				VRole:          VRole{Policies: []string{"default"}},
+				TargetNamespaces: vaultutils.TargetNamespaceConfig{
+					TargetNamespaceSelector: &metav1.LabelSelector{MatchLabels: map[string]string{"env": "prod"}},
+				},
+			},
+		}
+		Expect(k8sClient.Create(ctx, obj)).To(Succeed())
+		DeferCleanup(func() { _ = k8sClient.Delete(ctx, obj) })
+	})
+
+	It("should allow empty targetNamespaceSelector", func() {
+		obj := &KubernetesAuthEngineRole{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "vap-kar-empty-", Namespace: "default"},
+			Spec: KubernetesAuthEngineRoleSpec{
+				Authentication: defaultAuth(),
+				Path:           "k8s",
+				VRole:          VRole{Policies: []string{"default"}},
+				TargetNamespaces: vaultutils.TargetNamespaceConfig{
+					TargetNamespaceSelector: &metav1.LabelSelector{},
+				},
+			},
+		}
+		Expect(k8sClient.Create(ctx, obj)).To(Succeed())
+		DeferCleanup(func() { _ = k8sClient.Delete(ctx, obj) })
+	})
+
+	It("should reject selector matchExpressions", func() {
+		obj := &KubernetesAuthEngineRole{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "vap-kar-expr-", Namespace: "default"},
+			Spec: KubernetesAuthEngineRoleSpec{
+				Authentication: defaultAuth(),
+				Path:           "k8s",
+				VRole:          VRole{Policies: []string{"default"}},
+				TargetNamespaces: vaultutils.TargetNamespaceConfig{
+					TargetNamespaceSelector: &metav1.LabelSelector{
+						MatchExpressions: []metav1.LabelSelectorRequirement{{
+							Key:      "env",
+							Operator: metav1.LabelSelectorOpIn,
+							Values:   []string{"prod"},
+						}},
+					},
+				},
+			},
+		}
+		err := k8sClient.Create(ctx, obj)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("matchExpressions"))
+	})
+
+	It("should reject adding matchExpressions on update", func() {
+		obj := &KubernetesAuthEngineRole{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "vap-kar-expr-upd-", Namespace: "default"},
+			Spec: KubernetesAuthEngineRoleSpec{
+				Authentication: defaultAuth(),
+				Path:           "k8s",
+				VRole:          VRole{Policies: []string{"default"}},
+				TargetNamespaces: vaultutils.TargetNamespaceConfig{
+					TargetNamespaceSelector: &metav1.LabelSelector{MatchLabels: map[string]string{"env": "prod"}},
+				},
+			},
+		}
+		createAndFetch(obj)
+		obj.Spec.TargetNamespaces.TargetNamespaceSelector.MatchExpressions = []metav1.LabelSelectorRequirement{{
+			Key:      "env",
+			Operator: metav1.LabelSelectorOpExists,
+		}}
+		err := k8sClient.Update(ctx, obj)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("matchExpressions"))
+	})
 })
 
 var _ = Describe("VAP CRD-Specific: TOTPSecretEngineKey", func() {
