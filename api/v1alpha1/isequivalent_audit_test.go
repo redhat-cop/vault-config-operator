@@ -238,7 +238,7 @@ func TestAuditCategoryA_BareDeepEqualTypes_ExtraFieldTolerance(t *testing.T) {
 					"allow_localhost": true, "allowed_domains": []any{},
 					"allowed_domains_template": false, "allow_bare_domains": false,
 					"allow_subdomains": false, "allow_glob_domains": false,
-					"allow_any_name": false, "enforce_hostnames": true,
+					"allow_wildcard_certificates": true, "allow_any_name": false, "enforce_hostnames": true,
 					"allow_ip_sans": false, "allowed_uri_sans": []any{},
 					"allowed_other_sans": "", "server_flag": true,
 					"client_flag": true, "code_signing_flag": false,

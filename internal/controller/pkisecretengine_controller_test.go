@@ -166,6 +166,7 @@ var _ = Describe("PKISecretEngineConfig controller", func() {
 			Expect(initialDomains).To(ContainElement("internal.io"))
 			Expect(initialDomains).To(ContainElement("pki-vault-demo.svc"))
 			Expect(initialDomains).To(ContainElement("example.com"))
+			Expect(initialSecret.Data["allow_wildcard_certificates"]).To(Equal(true))
 
 			By("Recording initial ObservedGeneration")
 			lookupKey := types.NamespacedName{Name: "pki-example", Namespace: vaultTestNamespaceName}
@@ -186,6 +187,8 @@ var _ = Describe("PKISecretEngineConfig controller", func() {
 			By("Updating the PKISecretEngineRole spec")
 			created.Spec.AllowedDomains = append(created.Spec.AllowedDomains, "test.io")
 			created.Spec.MaxTTL = metav1.Duration{Duration: 4380 * time.Hour}
+			allowWildcardCertificates := false
+			created.Spec.AllowWildcardCertificates = &allowWildcardCertificates
 			Expect(k8sIntegrationClient.Update(ctx, created)).Should(Succeed())
 
 			By("Waiting for Vault to reflect the updated allowed_domains")
@@ -219,6 +222,9 @@ var _ = Describe("PKISecretEngineConfig controller", func() {
 			} else {
 				Expect(fmt.Sprintf("%v", maxTTLRaw)).To(ContainSubstring("4380"))
 			}
+
+			By("Verifying allow_wildcard_certificates reflects the updated value")
+			Expect(updatedSecret.Data["allow_wildcard_certificates"]).To(Equal(false))
 
 			By("Verifying ObservedGeneration increased")
 			Eventually(func() bool {

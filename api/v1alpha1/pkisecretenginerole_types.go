@@ -107,6 +107,11 @@ type PKIRole struct {
 	// +kubebuilder:validation:Optional
 	AllowGlobDomains bool `json:"allowGlobDomains,omitempty" vault:"allow_glob_domains"`
 
+	// Allows the issuance of certificates with RFC 6125 wildcards in the CN field. When set to false, this prevents wildcards from being issued even if they can be (e.g., via allow_glob_domains). Defaults to true.
+	// When nil (not specified), the operator sends true to match Vault's default behavior.
+	// +kubebuilder:validation:Optional
+	AllowWildcardCertificates *bool `json:"allowWildcardCertificates,omitempty" vault:"allow_wildcard_certificates,default=true"`
+
 	// Specifies if clients can request any CN. Useful in some circumstances, but make sure you understand whether it is appropriate for your installation before enabling it.
 	// +kubebuilder:validation:Optional
 	AllowAnyName bool `json:"allowAnyName,omitempty" vault:"allow_any_name"`

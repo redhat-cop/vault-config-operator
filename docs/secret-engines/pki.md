@@ -216,6 +216,7 @@ vault write [namespace/]<path>/roles/<role-name> \
 | allowBareDomains | bool | No | Allow clients to request certificates matching the exact domain from `allowedDomains`. Defaults to `false` |
 | allowSubdomains | bool | No | Allow certificates for subdomains of `allowedDomains`, including wildcards. Defaults to `false` |
 | allowGlobDomains | bool | No | Allow glob patterns in `allowedDomains` (e.g., `ftp*.example.com`). Defaults to `false` |
+| allowWildcardCertificates | bool | No | Allow RFC 6125 wildcards in the CN (e.g., `*.example.com`). Set to `false` to refuse wildcard certificates even when other options would permit them. Defaults to `true` |
 | allowAnyName | bool | No | Allow any CN to be requested. Defaults to `false` |
 | enforceHostnames | bool | No | Only allow valid hostnames for CNs and DNS SANs. Defaults to `false` |
 | allowIPSans | bool | No | Allow IP Subject Alternative Names. Defaults to `false` |
