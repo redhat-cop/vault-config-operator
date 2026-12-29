@@ -76,7 +76,7 @@ spec:
       - uicustomheaders
       - userpassauthengineusers
   validations:
+  # Empty string and absent are equivalent: omitempty drops "" on typed updates.
   - expression: >-
-      !has(oldObject.spec.name) && !has(object.spec.name) ||
-      has(oldObject.spec.name) && has(object.spec.name) && object.spec.name == oldObject.spec.name
+      (has(oldObject.spec.name) ? oldObject.spec.name : "") == (has(object.spec.name) ? object.spec.name : "")
     message: "spec.name cannot be updated"

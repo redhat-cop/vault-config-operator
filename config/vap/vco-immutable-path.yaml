@@ -84,7 +84,7 @@ spec:
       - userpassauthengineusers
   validations:
   # spec.path is optional on several CRDs (e.g. SecretEngineMount, AuthEngineMount).
+  # Empty string and absent are equivalent: omitempty drops "" on typed updates.
   - expression: >-
-      !has(oldObject.spec.path) && !has(object.spec.path) ||
-      has(oldObject.spec.path) && has(object.spec.path) && object.spec.path == oldObject.spec.path
+      (has(oldObject.spec.path) ? oldObject.spec.path : "") == (has(object.spec.path) ? object.spec.path : "")
     message: "spec.path cannot be updated"

@@ -31,17 +31,16 @@ These policies apply to large groups of CRDs that share a common structural patt
 | `vco-immutable-name` | Prevents `spec.name` changes on UPDATE (including adding `spec.name` after creation) | 65 | UPDATE |
 | `vco-target-namespace-guard` | Prevents Vault namespace changes when `targetNamespace` is set on either old or new resource | 95 (parameterized; all CRDs with `spec.authentication`, i.e. all but VaultSecret) | UPDATE |
 
-**`vco-immutable-path`** — Changing `spec.path` after creation would orphan the Vault object at the old mount path. The CEL expression is:
+**`vco-immutable-path`** — Changing `spec.path` after creation would orphan the Vault object at the old mount path. Empty and absent values are treated as equivalent, so a stored `spec.path: ""` and an omitted `spec.path` compare as the same value. The CEL expression is:
 
 ```cel
-object.spec.path == oldObject.spec.path
+(has(oldObject.spec.path) ? oldObject.spec.path : "") == (has(object.spec.path) ? object.spec.path : "")
 ```
 
-**`vco-immutable-name`** — Changing `spec.name` after creation would orphan the Vault object at the old name. Adding `spec.name` when it was previously empty also changes the effective Vault path (from `metadata.name` to `spec.name`). The CEL expression handles the absent-field case using `has()`:
+**`vco-immutable-name`** — Changing `spec.name` after creation would orphan the Vault object at the old name. Adding `spec.name` when it was previously empty also changes the effective Vault path (from `metadata.name` to `spec.name`). Empty and absent values are treated as equivalent. The CEL expression is:
 
 ```cel
-!has(oldObject.spec.name) && !has(object.spec.name) ||
-has(oldObject.spec.name) && has(object.spec.name) && object.spec.name == oldObject.spec.name
+(has(oldObject.spec.name) ? oldObject.spec.name : "") == (has(object.spec.name) ? object.spec.name : "")
 ```
 
 **`vco-target-namespace-guard`** — Replicates the Go `ValidateTargetNamespaceUpdate` logic. See [Parameterized VAP — Target Namespace Guard](#parameterized-vap--target-namespace-guard) below.
