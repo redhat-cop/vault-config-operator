@@ -24,6 +24,8 @@ import (
 	vaultutils "github.com/redhat-cop/vault-config-operator/api/v1alpha1/utils"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -51,6 +53,37 @@ func createAndFetch(obj client.Object) {
 	ExpectWithOffset(1, k8sClient.Create(ctx, obj)).To(Succeed())
 	DeferCleanup(func() { _ = k8sClient.Delete(ctx, obj) })
 	ExpectWithOffset(1, k8sClient.Get(ctx, client.ObjectKeyFromObject(obj), obj)).To(Succeed())
+}
+
+// createUnstructured stores a CR with explicit empty strings. Typed clients drop
+// those fields via omitempty, so the empty-vs-absent case cannot be reproduced
+// with a typed Create.
+func createUnstructured(kind, generateName string, spec map[string]any) *unstructured.Unstructured {
+	obj := &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": GroupVersion.String(),
+		"kind":       kind,
+		"metadata": map[string]any{
+			"generateName": generateName,
+			"namespace":    "default",
+		},
+		"spec": spec,
+	}}
+	ExpectWithOffset(1, k8sClient.Create(ctx, obj)).To(Succeed())
+	DeferCleanup(func() { _ = k8sClient.Delete(ctx, obj) })
+	fetched := &unstructured.Unstructured{}
+	fetched.SetGroupVersionKind(schema.GroupVersionKind{
+		Group:   GroupVersion.Group,
+		Version: GroupVersion.Version,
+		Kind:    kind,
+	})
+	ExpectWithOffset(1, k8sClient.Get(ctx, client.ObjectKeyFromObject(obj), fetched)).To(Succeed())
+	return fetched
+}
+
+func storedStringField(obj *unstructured.Unstructured, field string) (string, bool) {
+	value, found, err := unstructured.NestedString(obj.Object, "spec", field)
+	ExpectWithOffset(1, err).NotTo(HaveOccurred())
+	return value, found
 }
 
 // ── Immutable Path Tests ──────────────────────────────────────────────
@@ -338,6 +371,86 @@ var _ = Describe("VAP Immutable Path", func() {
 		Expect(err).To(HaveOccurred())
 		Expect(err.Error()).To(ContainSubstring("spec.path cannot be updated"))
 	})
+
+	It("should allow a typed update when AuthEngineMount was stored with spec.path empty", func() {
+		stored := createUnstructured("AuthEngineMount", "vap-path-empty-", map[string]any{
+			"type": "kubernetes",
+			"path": "",
+		})
+		path, found := storedStringField(stored, "path")
+		Expect(found).To(BeTrue(), "unstructured create must persist spec.path as an empty string")
+		Expect(path).To(Equal(""))
+
+		fetched := &AuthEngineMount{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(stored), fetched)).To(Succeed())
+		fetched.Finalizers = []string{"redhatcop.redhat.io/finalizer"}
+		Expect(k8sClient.Update(ctx, fetched)).To(Succeed())
+	})
+
+	It("should allow a typed update when SecretEngineMount was stored with spec.path empty", func() {
+		stored := createUnstructured("SecretEngineMount", "vap-path-empty-", map[string]any{
+			"type": "kv",
+			"path": "",
+		})
+		path, found := storedStringField(stored, "path")
+		Expect(found).To(BeTrue(), "unstructured create must persist spec.path as an empty string")
+		Expect(path).To(Equal(""))
+
+		fetched := &SecretEngineMount{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(stored), fetched)).To(Succeed())
+		fetched.Finalizers = []string{"redhatcop.redhat.io/finalizer"}
+		Expect(k8sClient.Update(ctx, fetched)).To(Succeed())
+	})
+
+	It("should treat an absent spec.path and an empty spec.path as equal", func() {
+		obj := &SecretEngineMount{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "vap-path-absent-empty-", Namespace: "default"},
+			Spec: SecretEngineMountSpec{
+				Authentication: defaultAuth(),
+				Mount:          Mount{Type: "kv", Description: "no path"},
+			},
+		}
+		createAndFetch(obj)
+
+		stored := &unstructured.Unstructured{}
+		stored.SetGroupVersionKind(schema.GroupVersionKind{
+			Group:   GroupVersion.Group,
+			Version: GroupVersion.Version,
+			Kind:    "SecretEngineMount",
+		})
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(obj), stored)).To(Succeed())
+		_, found := storedStringField(stored, "path")
+		Expect(found).To(BeFalse(), "typed create with omitempty must store spec.path as absent")
+
+		Expect(unstructured.SetNestedField(stored.Object, "", "spec", "path")).To(Succeed())
+		Expect(k8sClient.Update(ctx, stored)).To(Succeed())
+	})
+
+	It("should reject changing AuthEngineMount spec.path from empty to a non-empty value", func() {
+		stored := createUnstructured("AuthEngineMount", "vap-path-empty-change-", map[string]any{
+			"type": "kubernetes",
+			"path": "",
+		})
+		fetched := &AuthEngineMount{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(stored), fetched)).To(Succeed())
+		fetched.Spec.Path = "auth/changed"
+		err := k8sClient.Update(ctx, fetched)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("spec.path cannot be updated"))
+	})
+
+	It("should reject changing SecretEngineMount spec.path from empty to a non-empty value", func() {
+		stored := createUnstructured("SecretEngineMount", "vap-path-empty-change-", map[string]any{
+			"type": "kv",
+			"path": "",
+		})
+		fetched := &SecretEngineMount{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(stored), fetched)).To(Succeed())
+		fetched.Spec.Path = "secret/changed"
+		err := k8sClient.Update(ctx, fetched)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("spec.path cannot be updated"))
+	})
 })
 
 // ── Immutable Name Tests ──────────────────────────────────────────────
@@ -604,6 +717,58 @@ var _ = Describe("VAP Immutable Name", func() {
 		createAndFetch(obj)
 		obj.Spec.Name = "newly-added-name"
 		err := k8sClient.Update(ctx, obj)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("spec.name cannot be updated"))
+	})
+
+	It("should allow a typed update when RADIUSAuthEngineUser was stored with spec.name empty", func() {
+		stored := createUnstructured("RADIUSAuthEngineUser", "vap-name-empty-", map[string]any{
+			"path": "radius",
+			"name": "",
+		})
+		name, found := storedStringField(stored, "name")
+		Expect(found).To(BeTrue(), "unstructured create must persist spec.name as an empty string")
+		Expect(name).To(Equal(""))
+
+		fetched := &RADIUSAuthEngineUser{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(stored), fetched)).To(Succeed())
+		fetched.Finalizers = []string{"redhatcop.redhat.io/finalizer"}
+		Expect(k8sClient.Update(ctx, fetched)).To(Succeed())
+	})
+
+	It("should treat an absent spec.name and an empty spec.name as equal", func() {
+		obj := &RADIUSAuthEngineUser{
+			ObjectMeta: metav1.ObjectMeta{GenerateName: "vap-name-absent-empty-", Namespace: "default"},
+			Spec: RADIUSAuthEngineUserSpec{
+				Authentication: defaultAuth(),
+				Path:           "radius",
+			},
+		}
+		createAndFetch(obj)
+
+		stored := &unstructured.Unstructured{}
+		stored.SetGroupVersionKind(schema.GroupVersionKind{
+			Group:   GroupVersion.Group,
+			Version: GroupVersion.Version,
+			Kind:    "RADIUSAuthEngineUser",
+		})
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(obj), stored)).To(Succeed())
+		_, found := storedStringField(stored, "name")
+		Expect(found).To(BeFalse(), "typed create with omitempty must store spec.name as absent")
+
+		Expect(unstructured.SetNestedField(stored.Object, "", "spec", "name")).To(Succeed())
+		Expect(k8sClient.Update(ctx, stored)).To(Succeed())
+	})
+
+	It("should reject changing RADIUSAuthEngineUser spec.name from empty to a non-empty value", func() {
+		stored := createUnstructured("RADIUSAuthEngineUser", "vap-name-empty-change-", map[string]any{
+			"path": "radius",
+			"name": "",
+		})
+		fetched := &RADIUSAuthEngineUser{}
+		Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(stored), fetched)).To(Succeed())
+		fetched.Spec.Name = "changed-user"
+		err := k8sClient.Update(ctx, fetched)
 		Expect(err).To(HaveOccurred())
 		Expect(err.Error()).To(ContainSubstring("spec.name cannot be updated"))
 	})
