@@ -21,6 +21,7 @@ import (
 	"flag"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
@@ -122,6 +123,14 @@ func main() {
 		}
 	}
 
+	// Without WATCH_NAMESPACE, or with an empty one, the operator watches all namespaces.
+	watchNamespaces := map[string]cache.Config{}
+	for _, namespace := range strings.Split(os.Getenv("WATCH_NAMESPACE"), ",") {
+		if namespace = strings.TrimSpace(namespace); namespace != "" {
+			watchNamespaces[namespace] = cache.Config{}
+		}
+	}
+
 	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
 		Scheme:                 scheme,
 		Metrics:                metricsServerOptions,
@@ -130,7 +139,8 @@ func main() {
 		LeaderElection:         enableLeaderElection,
 		LeaderElectionID:       "3d7d3a62.redhat.io",
 		Cache: cache.Options{
-			SyncPeriod: &syncPeriod,
+			SyncPeriod:        &syncPeriod,
+			DefaultNamespaces: watchNamespaces,
 		},
 	})
 	if err != nil {

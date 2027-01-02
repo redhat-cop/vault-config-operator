@@ -218,6 +218,8 @@ By default, or if the variable is set to any other value, the operator will crea
 
 SyncPeriod determines the minimum frequency at which watched resources are reconciled. Set the environment variable named `SYNC_PERIOD_SECONDS` to update the frequency at which watched resources are reconciled. It defaults to 10 hours if unset and ONLY works when `ENABLE_DRIFT_DETECTION` is set to `true`. The reconciliation also accounts for any drift that may have happened in Vault since the last reconciliation. This feature is disabled by default to maintain optimal performance.
 
+Set `WATCH_NAMESPACE` to a comma-separated list of namespaces to limit the operator to them, for example when more than one operator runs in a cluster, each for its own Vault. When unset or empty, the operator watches all namespaces.
+
 Set `VAULT_METRICS_NORMALIZE_PATHS` to `"true"` to collapse dynamic path segments in the Vault API Prometheus metrics `path` label (e.g., `sys/policies/acl/my-policy` → `sys/policies/acl/*`). This reduces metric cardinality in large deployments. When unset or `"false"`, the raw Vault path is used. See [Vault API Metrics](#vault-api-metrics) for details.
 
 For certificates, the recommended approach is to mount the secret or configmap containing the certificate as described [here](https://github.com/operator-framework/operator-lifecycle-manager/blob/master/doc/design/subscription-config.md#volumes), and the configure the corresponding variables to point at the files location in the mounted path.
